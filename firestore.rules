@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function roomExists(roomId) {
+      return exists(/databases/$(database)/documents/rooms/$(roomId));
+    }
+    function isOwner(roomId) {
+      return signedIn()
+        && roomExists(roomId)
+        && get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerUid == request.auth.uid;
+    }
+    function isMember(roomId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)).data.active == true;
+    }
+    function canAccessRoom(roomId) {
+      return isOwner(roomId) || isMember(roomId);
+    }
+
+    match /rooms/{roomId} {
+      allow get: if canAccessRoom(roomId);
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if isOwner(roomId);
+
+      match /members/{memberUid} {
+        allow get: if signedIn() && (isOwner(roomId) || request.auth.uid == memberUid);
+        allow list: if isOwner(roomId);
+        allow create, update, delete: if isOwner(roomId);
+      }
+
+      match /{collectionName}/{document=**} {
+        allow read, write: if collectionName != 'members' && canAccessRoom(roomId);
+      }
+    }
+  }
+}
