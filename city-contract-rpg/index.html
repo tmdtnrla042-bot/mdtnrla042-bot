@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>도시의 의뢰 — 초대 전용 멀티 RPG</title>
+<meta name="claude:search" content="프로젝트문 풍 도시를 배경으로 한 협동 멀티플레이 텍스트 RPG. 해결사가 되어 왜곡체와 환상체를 상대로 로비에서 파티를 모아 무작위로 생성되는 구역, 사건, 적을 돌파한다. 림버스 컴퍼니식 코인 합 전투, E.G.O 개방, 실시간 공유 로그. 로보토미 코퍼레이션, 림버스 컴퍼니 느낌의 팬메이드 스타일.">
+<style>
+:root{--bg:#f3f0e8;--fg:#1d1b18;--mut:#6c665b;--card:#fff;--line:#d9d3c5;--acc:#b3261e;--ok:#2d7a4b;--sp:#2b5fa8;--ego:#8a5a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111113;--fg:#ece8df;--mut:#9a948a;--card:#1b1b1f;--line:#34343a;--acc:#e5534b;--ok:#4fb277;--sp:#6ea2e8;--ego:#e0a93a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111113;--fg:#ece8df;--mut:#9a948a;--card:#1b1b1f;--line:#34343a;--acc:#e5534b;--ok:#4fb277;--sp:#6ea2e8;--ego:#e0a93a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:18px;margin:0 0 2px}.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:3px 0 6px}.bar i{display:block;height:100%}
+.hp i{background:var(--ok)}.en i{background:var(--acc)}.sp i{background:var(--sp)}.eg i{background:var(--ego)}
+.mut{color:var(--mut);font-size:13px}.name{font-weight:600}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px;border-radius:9px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select{font:inherit;width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);margin-bottom:10px}
+.cls{flex:1 1 150px;text-align:left}.cls b{display:block}
+.pl{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.pl{grid-template-columns:1fr}}
+.dead{opacity:.45}.me{border-color:var(--acc)}
+#log{max-height:260px;overflow:auto;font-size:14px}#log p{margin:0 0 6px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.ch{display:block;width:100%;text-align:left;margin-bottom:8px}.zone{color:var(--acc);font-weight:600}
+.split{display:grid;grid-template-columns:3fr 2fr;gap:10px}@media(max-width:560px){.split{grid-template-columns:1fr}}.split .pl{grid-template-columns:1fr}#cl{max-height:240px;overflow:auto;font-size:13px}#cl p{margin:0 0 6px;padding-bottom:6px;border-bottom:1px dashed var(--line)}
+.en-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}.sel{border-color:var(--acc)}
+.sm{padding:8px 10px;margin:0}.sm .bar{height:6px;margin:3px 0}.turn{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+#fx{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;align-items:center;justify-content:center;padding:16px;cursor:pointer}
+.fxbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,100%);text-align:center}
+.fxn{display:flex;justify-content:space-between;font-size:13px}
+.stage{position:relative;height:110px;margin:10px 0;overflow:hidden}
+.stage.shake{animation:sh .25s}@keyframes sh{0%,100%{margin-left:0}25%{margin-left:-7px}75%{margin-left:7px}}
+.wp{position:absolute;bottom:8px;font-size:54px;line-height:1;transition:left .5s,right .5s,transform .6s,opacity .6s}
+.wl{left:-70px}.wr{right:-70px;transform:scaleX(-1)}.wl.in{left:22%}.wr.in{right:22%}
+.wl.cover-r{left:58%;transform:scale(1.5);z-index:2}.wr.cover-l{right:58%;transform:scaleX(-1) scale(1.5);z-index:2}
+.wl.under{opacity:.25;transform:scale(.6) rotate(-25deg)}.wr.under{opacity:.25;transform:scaleX(-1) scale(.6) rotate(-25deg)}
+.spark{position:absolute;left:50%;bottom:26px;font-size:38px;opacity:0;transform:translateX(-50%) scale(0)}
+.spark.hit{animation:hit .5s}@keyframes hit{0%{transform:translateX(-50%) scale(0);opacity:1}60%{transform:translateX(-50%) scale(1.6);opacity:1}100%{transform:translateX(-50%) scale(1);opacity:0}}
+#rds{font-size:13px;min-height:44px}.res{font-weight:700;color:var(--acc);margin-top:6px}
+</style></head><body><main>
+<h1>🌙 도시의 의뢰</h1>
+<p class="sub">함께 접속한 해결사들과 의뢰를 클리어하는 협동 텍스트 RPG (팬메이드)<span id="adl"></span></p>
+<div id="fx"></div><div id="nt"></div><div id="app"><div class="card mut">접속 중…</div></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// Firebase 설정: 이전에 제공한 city-contract-rpg 프로젝트 설정
+const firebaseConfig = {
+  apiKey: "AIzaSyD5gP5odhk8x4Y4o4tGRFDJTXJEONlX0g",
+  authDomain: "city-contract-rpg.firebaseapp.com",
+  projectId: "city-contract-rpg",
+  storageBucket: "city-contract-rpg.firebasestorage.app",
+  messagingSenderId: "810472664721",
+  appId: "1:810472664721:web:51dacd64f6aa9459a09930",
+  measurementId: "G-L0BE965K8E"
+};
+let auth, firestore, roomRef, roomCode = "";
+function makeRoomDb(ref) {
+  const pathRef = (path) => {
+    const parts = String(path).split('/').filter(Boolean);
+    let r = ref;
+    parts.forEach((part, i) => { r = i % 2 === 0 ? r.collection(part) : r.doc(part); });
+    return r;
+  };
+  return {
+    doc: (path) => pathRef(path),
+    collection: (path) => pathRef(path)
+  };
+}
+function showGate(message="") {
+  const uid = me || "인증 중…";
+  $("#app").innerHTML = `
+    <div class="card"><div class="zone">비공개 게임방</div>
+      <p>초대된 계정만 게임방에 입장할 수 있어요. 먼저 내 계정 ID를 방장에게 전달해 초대를 받아야 합니다.</p>
+      <div class="mut">내 계정 ID (초대 등록용)</div>
+      <div class="row"><input id="myuid" readonly value="${esc(uid)}" style="margin:0;flex:1;min-width:180px"><button id="copyuid">UID 복사</button></div>
+    </div>
+    <div class="card"><div class="name">게임방 입장</div>
+      <input id="roomcode" inputmode="numeric" maxlength="6" placeholder="방장에게 받은 6자리 방 코드">
+      <button class="pri" id="enterroom">초대 확인 후 입장</button>
+    </div>
+    <div class="card"><div class="name">새 게임방 만들기</div><p class="mut">새 방을 만들면 현재 계정이 방장이 됩니다. 친구는 UID를 먼저 등록한 뒤에만 입장할 수 있어요.</p><button id="createroom">새 비공개 방 만들기</button></div>
+    ${message ? `<div class="card" style="border-color:var(--acc)">${esc(message)}</div>` : ""}`;
+  $("#copyuid").onclick = async () => { try { await navigator.clipboard.writeText(me); msg("계정 ID를 복사했어요."); setTimeout(()=>showGate(),900); } catch(e) { $("#myuid").select(); document.execCommand("copy"); } };
+  $("#enterroom").onclick = () => enterRoom($("#roomcode").value.trim());
+  $("#createroom").onclick = createRoom;
+}
+async function createRoom() {
+  try {
+    let code="", ref=null;
+    for(let i=0;i<12;i++) {
+      code=String(100000+Math.floor(Math.random()*900000));
+      ref=firestore.collection("rooms").doc(code);
+      const old=await ref.get();
+      if(!old.exists) break;
+      ref=null;
+    }
+    if(!ref) throw new Error("사용 가능한 방 코드를 만들지 못했어요. 다시 시도해 주세요.");
+    await ref.set({ownerUid:me, createdAt:firebase.firestore.FieldValue.serverTimestamp(), version:1});
+    await ref.collection("members").doc(me).set({active:true,role:"owner",joinedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await enterRoom(code);
+  } catch(e) { showGate("방 생성 실패: "+(e.message||e)); console.error(e); }
+}
+async function enterRoom(code) {
+  if(!/^\d{6}$/.test(code)) { showGate("방 코드는 숫자 6자리여야 해요."); return; }
+  try {
+    const ref=firestore.collection("rooms").doc(code);
+    const room=await ref.get();
+    if(!room.exists) { showGate("해당 방을 찾을 수 없어요. 방 코드를 확인해 주세요."); return; }
+    const member=await ref.collection("members").doc(me).get();
+    if(!member.exists || member.data().active!==true) {
+      showGate("아직 이 방에 초대되지 않았어요. 위의 계정 ID를 방장에게 보내고 초대 등록을 요청해 주세요.");
+      return;
+    }
+    roomCode=code; roomRef=ref; db=makeRoomDb(ref); isOwner=room.data().ownerUid===me; $("#adl").textContent=" · 방 코드 "+code;
+    try { localStorage.setItem("cityContractRoom",code); } catch(e) {}
+    $("#app").innerHTML='<div class="card mut">게임 데이터 연결 중…</div>';
+    startGameListeners();
+  } catch(e) {
+    console.error(e);
+    showGate("입장 확인에 실패했어요: "+(e.code||e.message||e)+". Firestore 규칙을 확인해 주세요.");
+  }
+}
+async function bootFirebase() {
+  try {
+    if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    auth=firebase.auth(); firestore=firebase.firestore();
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    if(!auth.currentUser) await auth.signInAnonymously();
+    else await auth.currentUser.getIdToken(true);
+    me=auth.currentUser.uid;
+    showGate();
+    let saved=""; try { saved=localStorage.getItem("cityContractRoom")||""; } catch(e) {}
+    if(saved) { $("#roomcode").value=saved; }
+  } catch(e) {
+    console.error("Firebase 초기화 실패",e);
+    msg("Firebase 연결에 실패했습니다: "+(e.code||e.message||e)+". 익명 인증, 승인된 도메인, Firebase 설정을 확인해 주세요.");
+  }
+}
+const MAXSP=45,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const CLS={
+blade:{n:"칼잡이",hp:70,d:"근접 딜러. 코인이 많은 연격.",a:{n:"베기",base:4,coins:2,cp:5},sk:{n:"연격",c:10,base:6,coins:3,cp:6}},
+gun:{n:"총잡이",hp:55,d:"원거리 딜러. 코인 위력이 높다.",a:{n:"사격",base:3,coins:2,cp:6},sk:{n:"관통 사격",c:8,base:5,coins:3,cp:6}},
+tank:{n:"방패병",hp:95,d:"탱커. 방어 시 정신력이 크게 오르고 방어 코인이 3개 늘어난다.",gs:12,gc:3,a:{n:"방패 치기",base:3,coins:2,cp:4},sk:{n:"방패 돌진",c:8,base:6,coins:3,cp:5}},
+assa:{n:"암살자",hp:50,d:"일격 딜러. 코인 위력이 높지만 체력이 낮다.",a:{n:"기습",base:3,coins:3,cp:5},sk:{n:"급소 일격",c:10,base:4,coins:2,cp:12}},
+rec:{n:"기록관",hp:60,d:"지원. 복구로 아군 전원 회복.",a:{n:"타격",base:2,coins:2,cp:4},sk:{n:"복구",c:12,heal:1,base:6,coins:3,cp:4}}};
+const EGO={base:15,coins:4,cp:8};
+const FAC={
+solo:{n:"무소속 해결사",d:"어디에도 속하지 않은 떠돌이. HP +4, 재력 +40.",hp:4,cp:0,ch:0,gold:40,honor:0},
+office:{n:"해결사 사무소 — 푸른 장부",d:"평판이 좋은 정식 사무소. 명예 +10, 재력 +30.",hp:0,cp:0,ch:0,gold:30,honor:10},
+fg1:{n:"손가락 조직 엄지 — 예와 명예",d:"힘과 맷집. HP +12, 재력 +40, 명예 -10.",hp:12,cp:0,ch:0,gold:40,honor:-10},
+fg2:{n:"손가락 조직 검지 — 끝을 알 수 없는 명령의 삶",d:"정확한 한 방. 앞면 확률 +3%, 재력 +40, 명예 -8.",hp:0,cp:0,ch:.03,gold:40,honor:-8},
+fg3:{n:"손가락 조직 중지 — 의리와 충성",d:"거침없는 폭력. 코인 위력 +1, HP +4, 재력 +30, 명예 -15.",hp:4,cp:1,ch:0,gold:30,honor:-15},
+fg4:{n:"손가락 조직 약지 — 이해를 바라는 예술",d:"부유한 계약 조직. HP +4, 재력 +60, 명예 +5.",hp:4,cp:0,ch:0,gold:60,honor:5},
+fg5:{n:"손가락 조직 소지 — ???",d:"눈에 띄지 않는 실력자. 앞면 확률 +5%, 재력 +30, 명예 -5.",hp:0,cp:0,ch:.05,gold:30,honor:-5},
+lab:{n:"날개 산하 연구소 — 세 번째 서가",d:"기술과 데이터로 무장. 앞면 확률 +4%, 재력 +25.",hp:0,cp:0,ch:.04,gold:25,honor:0},
+claw:{n:"클로 — 이빨 사냥꾼",d:"뒷골목의 사냥꾼 무리. 코인 위력 +1, 재력 +10, 명예 -5.",hp:0,cp:1,ch:0,gold:10,honor:-5}};
+const FS=p=>(FAC[p.fac]||FAC.solo).n.split(" — ")[0];
+const GT=[0,70,170,300,460,650,900,1180,1500],grade=rp=>{let g=0;GT.forEach((t,i)=>{if((rp||0)>=t)g=i});return(9-g)+"급"};
+const D=["뒷골목","서고 지구","종탑 광장","지하 배수로","야시장","항만 부두","폐공장 단지","안개 낀 옥상"];
+const OPEN=["비가 내리는 {z}. 젖은 간판이 불규칙하게 깜빡인다.","{z}에 들어서자 불길한 정적이 감돈다.","{z}의 공기가 금속 냄새로 무겁다. 멀리서 날개 그림자가 스쳐 간다.","{z}. 지도에는 없는 길이 하나 더 보인다.","{z}의 가로등이 하나씩 꺼지며 파티의 앞길만 남긴다.","{z}에는 사람의 흔적이 없고 발소리만 울린다.","{z}를 지나던 상인이 급히 셔터를 내린다.","{z}의 벽마다 의미를 알 수 없는 낙서가 가득하다."];
+const PRE=["녹슨","속삭이는","굶주린","일그러진","울부짖는","잊힌","불타는","젖은","무표정한","웃고 있는"];
+const NOUN=["호객꾼","서고지기","청소부","악사","사냥개","인형","점등원","수금원"];
+const BOSS=["노을 종지기","안개의 지배인","심해의 낚시꾼","붉은 연회의 주인","빛바랜 지휘자"];
+const EVT=[
+{x:"길가에 반쯤 열린 상자가 놓여 있다. 틈에서 희미한 빛이 새어 나온다.",c:[{t:"열어본다 (코인 3개, 앞면 2개 이상이면 성공)",gamble:{coins:3,need:2,ok:{r:"상자 속 앰풀을 찾았다. (전원 HP +12, 정신력 +6)",fx:{hp:12,sp:6}},ng:{r:"독 안개가 터졌다. (전원 HP -8)",fx:{hp:-8}}}},{t:"그냥 지나친다",r:"유혹을 뿌리치고 걸음을 옮겼다. (전원 정신력 +4)",fx:{sp:4}}]},
+{x:"무너진 건물 아래에서 시민이 도움을 청한다.",c:[{t:"구해준다",r:"잔해를 치우느라 힘이 들었지만 시민이 길을 알려줬다. (전원 HP -6, 정신력 +8, 선행)",fx:{hp:-6,sp:8},k:1},{t:"외면한다",r:"비명을 등지고 걸었다. 마음이 차갑게 가라앉는다. (전원 E.G.O +1, 악행)",fx:{ego:1},k:-1}]},
+{x:"어두운 처마 밑에서 정보상이 손짓한다.",c:[{t:"값을 치르고 정보를 산다",r:"적의 약점을 알아냈다. (다음 적 HP -15, 전원 정신력 -4)",fx:{eh:-15,sp:-4}},{t:"협박해서 캐낸다",r:"정보상이 떨며 지도를 내밀었다. (다음 적 HP -20, 전원 HP -6, 악행)",fx:{eh:-20,hp:-6},k:-1}]},
+{x:"쓰러진 해결사가 희미하게 숨을 쉬고 있다.",c:[{t:"응급처치를 해준다",r:"해결사가 고맙다며 약을 나눠줬다. (전원 HP +10, 선행)",fx:{hp:10},k:1},{t:"장비를 챙긴다",r:"쓸 만한 E.G.O 파편을 챙겼다. (전원 E.G.O +2, 악행)",fx:{ego:2},k:-1}]},
+{x:"웃는 가면을 쓴 상인이 코인 세 개를 공중에 던지며 거래를 제안한다.",c:[{t:"거래에 응한다 (코인 3개, 앞면 2개 이상이면 성공)",gamble:{coins:3,need:2,ok:{r:"상인이 박수를 치며 보상을 내놓았다. (전원 E.G.O +2, 정신력 +8)",fx:{ego:2,sp:8}},ng:{r:"상인이 코인을 챙기고 사라졌다. (전원 정신력 -8)",fx:{sp:-8}}}},{t:"거절한다",r:"상인이 어깨를 으쓱하며 물러났다."}]},
+{x:"먼지 쌓인 책 한 권이 홀로 펼쳐져 있다. 낯선 문장이 계속 바뀐다.",c:[{t:"끝까지 읽는다",r:"적의 습성이 머릿속에 새겨졌지만 머리가 아프다. (다음 적 HP -25, 전원 정신력 -8)",fx:{eh:-25,sp:-8}},{t:"태워버린다",r:"불꽃이 스산한 기운을 걷어냈다. (전원 정신력 +6)",fx:{sp:6}}]},
+{x:"비를 피할 수 있는 빈 공간을 발견했다.",c:[{t:"잠시 쉬어간다",r:"숨을 돌리며 상처를 싸맸다. (전원 HP +15)",fx:{hp:15}},{t:"경계하며 이동한다",r:"긴장을 풀지 않고 걸었다. (전원 E.G.O +1, 정신력 +4)",fx:{ego:1,sp:4}}]},
+{x:"어둠 속에서 누군가 이름을 속삭이는 소리가 들린다.",c:[{t:"소리를 따라간다",r:"소리의 주인을 먼저 쳐서 쫓아냈다. (다음 적 HP -15, 전원 HP -5)",fx:{eh:-15,hp:-5}},{t:"귀를 막고 무시한다",r:"흔들리지 않고 지나갔다. (전원 정신력 +5)",fx:{sp:5}}]},
+{x:"배고픈 개가 따라온다. 목줄에는 오래된 이름표가 달려 있다.",c:[{t:"먹이를 나눠준다",r:"개가 꼬리를 흔들며 앞장섰다. (전원 정신력 +6, 선행)",fx:{sp:6},k:1},{t:"쫓아낸다",r:"돌을 던지자 개가 도망쳤다. (전원 E.G.O +1, 악행)",fx:{ego:1},k:-1}]},
+{x:"무너지기 직전의 다리가 길을 막고 있다.",c:[{t:"서둘러 건넌다",r:"다리가 비명을 지르며 무너졌지만 간신히 건넜다. (전원 HP -10, 다음 적 HP -10)",fx:{hp:-10,eh:-10}},{t:"먼 길로 우회한다",r:"시간은 걸렸지만 안전했다. (전원 정신력 -5, HP +5)",fx:{sp:-5,hp:5}}]},
+{x:"아이가 코인 한 개를 내밀며 받아달라고 한다.",c:[{t:"받는다 (코인 2개, 둘 다 앞면이면 성공)",gamble:{coins:2,need:2,ok:{r:"코인이 따뜻하게 빛나며 용기를 줬다. (전원 HP +10, 정신력 +10)",fx:{hp:10,sp:10}},ng:{r:"코인이 차갑게 식어 부서졌다. (전원 정신력 -6)",fx:{sp:-6}}}},{t:"정중히 거절한다",r:"아이가 아쉬워하며 손을 내렸다."}]}];
+EVT.push(
+{x:"조직원 셋이 통행료를 요구하며 길을 막는다.",c:[{t:"통행료를 낸다 (재력 -25)",g:25,r:"조직원들이 비켜섰다. (전원 정신력 +4, 명예 +2)",fx:{sp:4,honor:2}},{t:"맞서 싸운다",r:"실랑이 끝에 길이 열렸다. (전원 HP -8, E.G.O +2)",fx:{hp:-8,ego:2}},{t:"[손가락 조직 전용] 명함을 보여준다",f:"finger",r:"조직원들이 고개를 숙이고 물러났다. (전원 정신력 +8, 재력 +15)",fx:{sp:8,gold:15}}]},
+{x:"사무소 게시판에 급한 추가 의뢰가 붙어 있다.",c:[{t:"수락한다",r:"보수를 받았지만 몸이 고되다. (전원 재력 +20, HP -6)",fx:{gold:20,hp:-6}},{t:"무시한다",r:"괜한 일에 휘말리지 않기로 했다. (전원 정신력 +4)",fx:{sp:4}},{t:"[해결사 사무소 전용] 장부로 평판을 증명한다",f:"office",r:"평판 덕에 우대 보수를 받았다. (전원 재력 +35, 명예 +5)",fx:{gold:35,honor:5}}]},
+{x:"연구원의 서류철이 흩어져 있다. 날개 산하 기관의 도장이 찍혀 있다.",c:[{t:"서류를 챙긴다",r:"쓸 만한 자료가 있었다. (다음 적 HP -10, 명예 -3)",fx:{eh:-10,honor:-3}},{t:"그대로 둔다",r:"괜한 문제를 피했다. (전원 정신력 +3)",fx:{sp:3}},{t:"[날개 산하 연구소 전용] 내부 코드로 해독한다",f:"lab",r:"암호를 풀어 약점을 알아냈다. (다음 적 HP -25, 전원 정신력 +6)",fx:{eh:-25,sp:6}}]},
+{x:"바닥에 짐승의 발톱 자국이 길게 이어진다.",c:[{t:"흔적을 쫓는다",r:"흔적 끝에서 먼저 선수를 쳤다. (다음 적 HP -15, 전원 HP -5)",fx:{eh:-15,hp:-5}},{t:"반대로 돌아간다",r:"조용히 빠져나왔다. (전원 정신력 +4)",fx:{sp:4}},{t:"[클로 전용] 냄새와 흔적을 읽는다",f:"claw",r:"사냥꾼의 감이 길을 열어줬다. (다음 적 HP -30, 전원 E.G.O +1)",fx:{eh:-30,ego:1}}]},
+{x:"불타는 창고 안에서 사람과 금고가 함께 보인다.",c:[{t:"사람을 먼저 구한다",r:"연기를 마시며 사람을 끌어냈다. (전원 HP -8, 명예 +5, 선행)",fx:{hp:-8,honor:5},k:1},{t:"금고를 챙긴다",r:"금고에는 묵직한 돈뭉치가 있었다. (전원 재력 +40, 명예 -6, 악행)",fx:{gold:40,honor:-6},k:-1}]},
+{x:"노점 주인이 따끈한 국물을 권한다. 주머니가 가벼워질 것 같다.",c:[{t:"한 그릇씩 먹는다 (재력 -15)",g:15,r:"몸이 데워졌다. (전원 HP +12, 정신력 +6)",fx:{hp:12,sp:6}},{t:"괜찮다며 사양한다",r:"허기를 참고 걸었다. (전원 정신력 -2)",fx:{sp:-2}}]});
+EVT.push(
+{x:"약초상이 좌판을 펴고 수상한 병들을 늘어놓았다.",c:[{t:"강장제를 산다 (재력 -20)",g:20,r:"쓴맛 뒤에 힘이 솟았다. (전원 코인 위력 +1, 4행동)",fx:{buff:{k:"pw",v:1,t:4}}},{t:"향신료 차를 마신다 (재력 -15)",g:15,r:"따뜻한 차가 머리를 맑게 했다. (전원 앞면 확률 +6%, 4행동)",fx:{buff:{k:"ch",v:.06,t:4}}},{t:"그냥 지나친다",r:"유혹을 뿌리쳤다. (전원 정신력 +2)",fx:{sp:2}}]},
+{x:"거리 공연가가 파티를 향해 낡은 악기를 켜기 시작한다.",c:[{t:"귀 기울여 듣는다",r:"선율이 용기를 북돋았다. (전원 앞면 확률 +8%, 4행동, 명예 +2)",fx:{buff:{k:"ch",v:.08,t:4},honor:2}},{t:"소음이라며 쫓아낸다",r:"공연가가 욕설을 남기고 사라졌다. (전원 E.G.O +1, 악행)",fx:{ego:1},k:-1}]});
+const GEN=[{t:"정보원에게 길을 묻는다 (재력 -20)",g:20,r:"정보원이 안전한 길을 짚었다. (전원 HP +8, 다음 적 HP -10)",fx:{hp:8,eh:-10}},
+{t:"사례를 내걸고 도움을 구한다 (재력 -30)",g:30,r:"해결사들이 소문을 퍼뜨렸다. (전원 명예 +4, 정신력 +6)",fx:{honor:4,sp:6}},
+{t:"장비를 점검한다 (재력 -15)",g:15,r:"감각이 살아났다. (전원 E.G.O +1, 정신력 +4)",fx:{ego:1,sp:4}},
+{t:"주변을 뒤져 잔돈을 챙긴다",r:"쓸 만한 것은 별로 없었다. (전원 재력 +12, 명예 -2)",fx:{gold:12,honor:-2}}];
+const FXP=s=>{const f={};(s||"").split(" ").filter(Boolean).forEach(t=>{if(t.startsWith("b:")){const[,k,v,tt]=t.split(":");f.buff={k,v:+v,t:+tt}}else{const m=t.match(/^([a-z]+)([+-][\d.]+)$/);if(m)f[m[1]]=+m[2]}});return f};
+const mkEv=(x,cs)=>({x,c:cs.map(c=>Array.isArray(c[1])?{t:c[0],gamble:{coins:c[3]||3,need:c[4]||2,ok:{r:c[1][0],fx:FXP(c[1][1])},ng:{r:c[2][0],fx:FXP(c[2][1])}}}:{t:c[0],r:c[1],fx:FXP(c[2]),k:c[3]||0,g:c[4]||0,f:c[5],h:c[6]||0})});
+[["쥐 떼가 쓰레기 더미에서 우르르 몰려나온다.",[["불을 놓아 쫓는다","불길에 쥐가 흩어졌다. (전원 정신력 +3, HP -4)","sp+3 hp-4"],["발소리를 죽이고 지나간다","쥐 떼가 지나가길 기다렸다. (전원 정신력 +2)","sp+2"]]],
+["광고판이 홀로 켜지며 의뢰 문구를 흘린다.",[["의뢰를 확인한다","보수가 짭짤하다. (전원 재력 +15, 정신력 -3)","gold+15 sp-3"],["전원을 뽑는다","화면이 꺼지자 조용해졌다. (전원 정신력 +3)","sp+3"]]],
+["무너진 계단 아래에서 의체 부품 장수가 손짓한다.",[["부품을 산다 (재력 -30)","의체 부품 덕에 손이 가볍다. (전원 코인 위력 +1, 5행동)","b:pw:1:5",0,30],["흥정한다 (코인 2개, 둘 다 앞면이면 성공)",["값을 크게 깎았다. (전원 재력 +10, 코인 위력 +1, 4행동)","gold+10 b:pw:1:4"],["장수가 화를 냈다. (전원 정신력 -5)","sp-5"],2,2]]],
+["골목 벽에 손가락 조직의 영역 표식이 새겨져 있다.",[["표식을 지운다","조직의 눈에 거슬릴 행동이다. (전원 명예 -3, E.G.O +1, 악행)","honor-3 ego+1",-1],["존중하고 돌아간다","괜한 충돌을 피했다. (전원 정신력 +3)","sp+3"],["[손가락 조직 전용] 신분을 밝힌다","조직원이 길을 터줬다. (전원 재력 +25, 정신력 +6)","gold+25 sp+6",0,0,"finger"]]],
+["날개의 그림자가 하늘을 가로지른다. 모두가 숨을 죽인다.",[["몸을 낮추고 기다린다","그림자가 멀어졌다. (전원 정신력 -2, HP +5)","sp-2 hp+5"],["그 틈에 서둘러 이동한다","발각되지 않았다. (전원 E.G.O +1, 정신력 -4)","ego+1 sp-4"]]],
+["환기구에서 이상한 속삭임이 새어 나온다.",[["귀를 막고 지나간다","(전원 정신력 +2)","sp+2"],["귀 기울인다","불길하지만 쓸모 있는 정보다. (다음 적 HP -20, 정신력 -8)","eh-20 sp-8"]]],
+["길가의 노인이 낡은 지도를 판다.",[["산다 (재력 -25)","지름길이 표시되어 있다. (전원 HP +10, 다음 적 HP -10)","hp+10 eh-10",0,25],["거절한다","노인이 쓴웃음을 지었다. (전원 정신력 -1)","sp-1"]]],
+["쓰러진 의체 사내가 부품을 건넨다.",[["부품을 받는다","낡았지만 쓸 만하다. (전원 코인 위력 +1, 4행동, 명예 -2)","b:pw:1:4 honor-2"],["의무소까지 부축한다","사내가 눈물을 보이며 감사했다. (전원 HP -5, 명예 +6, 선행)","hp-5 honor+6",1]]],
+["약탈당한 가게 주인이 손을 모으고 애원한다.",[["되찾아 주겠다고 약속한다","보답은 작지만 마음이 따뜻하다. (전원 재력 +10, 명예 +5, 선행)","gold+10 honor+5",1],["못 본 척한다","(전원 E.G.O +1, 명예 -3, 악행)","ego+1 honor-3",-1]]],
+["이단 신도들이 성가를 부르며 행렬을 지나간다.",[["행렬 뒤를 몰래 따라간다","행렬의 비밀 통로를 알게 되었다. (다음 적 HP -15, 정신력 -4)","eh-15 sp-4"],["성가를 들어준다","기묘한 평온이 찾아온다. (전원 정신력 +8, 명예 -2)","sp+8 honor-2"],["물러난다","(전원 정신력 +2)","sp+2"]]],
+["낡은 성당 앞에 헌금함이 놓여 있다.",[["헌금한다 (재력 -20)","신도들이 축복을 중얼거린다. (전원 앞면 확률 +8%, 4행동, 명예 +3)","b:ch:.08:4 honor+3",0,20],["헌금함을 연다 (코인 3개, 앞면 2개 이상이면 성공)",["묵직한 돈주머니가 나왔다. (전원 재력 +30, 명예 -4)","gold+30 honor-4"],["경보가 울렸다. (전원 HP -8)","hp-8"]]]],
+["불에 그을린 종이 한 장이 바람에 날려 온다.",[["읽어본다","이단 의식의 순서가 적혀 있다. (다음 적 HP -20, 정신력 -6)","eh-20 sp-6"],["찢어서 버린다","(전원 정신력 +3)","sp+3"]]],
+["수레 위에서 상인이 이단 부적을 판다.",[["산다 (재력 -30)","부적이 묘하게 따뜻하다. (전원 앞면 확률 +10%, 5행동)","b:ch:.1:5",0,30],["거절한다","(전원 정신력 +1)","sp+1"]]],
+["길 한가운데 거대한 망치 자국이 패여 있다.",[["자국을 따라 추적한다","흔적 끝에서 먼저 선수를 칠 수 있다. (다음 적 HP -25, HP -6)","eh-25 hp-6"],["우회한다","(전원 정신력 -2, HP +4)","sp-2 hp+4"]]],
+["고장난 시계탑이 기이한 소리로 울린다.",[["시계를 고친다 (코인 3개, 앞면 2개 이상이면 성공)",["시간이 돌아가며 몸이 가벼워졌다. (전원 HP +15, 정신력 +6)","hp+15 sp+6"],["톱니가 튀어 상처를 입었다. (전원 HP -7)","hp-7"]],["그냥 지나간다","(전원 정신력 +1)","sp+1"]]],
+["승강장 의자에 낡은 가방이 놓여 있다.",[["열어본다","현금과 의약품이 들어 있다. (전원 재력 +20, HP +6)","gold+20 hp+6"],["역무원에게 맡긴다","역무원이 의아하게 바라본다. (전원 명예 +4, 선행)","honor+4",1]]],
+["열차 안내 방송이 알 수 없는 언어로 흘러나온다.",[["끝까지 듣는다","머리가 지끈거리지만 방향을 알았다. (다음 적 HP -15, 정신력 -6)","eh-15 sp-6"],["스피커를 부순다","정적이 찾아왔다. (전원 정신력 +4, 명예 -2)","sp+4 honor-2"]]],
+["도시의 의체 수리공이 간이 정비를 해 준다고 한다.",[["정비를 받는다 (재력 -25)","무기가 한결 가볍다. (전원 코인 위력 +1, 5행동)","b:pw:1:5",0,25],["직접 손본다","서툴지만 쓸 만하다. (전원 E.G.O +1, HP -3)","ego+1 hp-3"]]],
+["거리 한쪽에 쓰러진 해결사의 유품 상자가 있다.",[["유품을 정중히 챙긴다","그의 뜻이 전해진다. (전원 명예 +4, 정신력 +5, 선행)","honor+4 sp+5",1],["값나가는 것만 챙긴다","(전원 재력 +25, 명예 -5, 악행)","gold+25 honor-5",-1]]],
+["길을 막은 낡은 트럭 위에서 누군가 손을 흔든다.",[["다가가 본다","운전수가 길을 열어준다. (전원 HP +6)","hp+6"],["우회한다","(전원 정신력 -1)","sp-1"]]],
+["벽에서 거울처럼 번쩍이는 균열이 보인다.",[["균열에 손을 넣는다 (코인 3개, 앞면 2개 이상이면 성공)",["E.G.O의 기운이 스며든다. (전원 E.G.O +2, 정신력 +5)","ego+2 sp+5"],["차가운 기운이 몸을 훑었다. (전원 정신력 -8)","sp-8"]],["손대지 않는다","(전원 정신력 +2)","sp+2"]]],
+["낯선 사무소 직원이 서류를 내밀며 사인을 요구한다.",[["사인한다","수수료가 들어왔다. (전원 재력 +18, 명예 -2)","gold+18 honor-2"],["내용을 꼼꼼히 읽는다","함정 조항을 발견했다. (전원 명예 +3, 정신력 -2)","honor+3 sp-2"],["[해결사 사무소 전용] 직인을 보여준다","정식 계약이 성사되었다. (전원 재력 +35, 명예 +5)","gold+35 honor+5",0,0,"office"]]],
+["구석에서 정체불명의 연구원이 시료를 채취하고 있다.",[["시료를 나눠 받는다","날개 산하 기관의 시료다. (전원 E.G.O +1, 정신력 -4)","ego+1 sp-4"],["방해한다","(전원 명예 -2, 다음 적 HP -10, 악행)","honor-2 eh-10",-1],["[날개 산하 연구소 전용] 신원을 밝힌다","연구원이 장비를 건넸다. (전원 코인 위력 +1, 5행동)","b:pw:1:5",0,0,"lab"]]],
+["거리의 개조 의사가 환자를 모으고 있다.",[["치료를 받는다 (재력 -30)","의사가 놀라운 솜씨로 상처를 꿰맸다. (전원 HP +25)","hp+25",0,30],["그냥 지나친다","(전원 정신력 +1)","sp+1"]]],
+["클로 조직원이 먹이를 두고 위협하는 짐승을 가리킨다.",[["대신 처리해 준다","짐승이 쓰러졌다. (전원 HP -6, 재력 +20)","hp-6 gold+20"],["돌아간다","(전원 정신력 +2)","sp+2"],["[클로 전용] 짐승을 길들인다","(전원 코인 위력 +1, 5행동, E.G.O +1)","ego+1 b:pw:1:5",0,0,"claw"]]],
+["도박장에서 코인 소리가 울린다.",[["판돈을 건다 (코인 3개, 앞면 2개 이상이면 성공)",["판돈의 두 배를 따냈다. (전원 재력 +40)","gold+40"],["판돈을 잃었다. (전원 재력 -20, 정신력 -4)","gold-20 sp-4"]],["구경만 한다","(전원 정신력 +2)","sp+2"]]],
+["거리의 아이들이 얼룩진 유리병을 건넨다.",[["받아 마신다","시큼하지만 기운이 난다. (전원 HP +10, 정신력 -3)","hp+10 sp-3"],["돌려보낸다","(전원 명예 +2, 선행)","honor+2",1]]],
+["새벽안개 속에서 낯선 노래가 들려온다.",[["노래를 따라간다","노래의 주인이 길을 알려줬다. (다음 적 HP -20, 정신력 +4)","eh-20 sp+4"],["귀를 막고 서둘러 지나간다","(전원 정신력 -3, 코인 위력 +1, 4행동)","sp-3 b:pw:1:4"]]],
+["부서진 확성기에서 구호가 반복된다.",[["구호를 따라 외친다","사기가 오른다. (전원 정신력 +6, 명예 -1)","sp+6 honor-1"],["확성기를 부순다","(전원 E.G.O +1)","ego+1"]]],
+["고장난 자판기가 알 수 없는 캔을 토해낸다.",[["캔을 딴다","톡 쏘는 맛이 신경을 깨운다. (전원 정신력 +7, HP -3)","sp+7 hp-3"],["자판기를 때려본다 (코인 2개, 둘 다 앞면이면 성공)",["동전이 우수수 쏟아졌다. (전원 재력 +25)","gold+25"],["손만 아팠다. (전원 HP -3)","hp-3"],2,2]]]
+].forEach(e=>EVT.push(mkEv(e[0],e[1])));
+[["시장 상인이 파티의 얼굴을 알아본다.",[["[명예 20 이상] 외상으로 장비를 맡긴다","상인이 신용으로 장비를 내줬다. (전원 코인 위력 +1, 5행동, HP +10)","b:pw:1:5 hp+10",0,0,"",20],["정가대로 구입한다 (재력 -30)","(전원 HP +15)","hp+15",0,30],["지나친다","(전원 정신력 +1)","sp+1"]]],
+["시민 대표가 구호 사업 후원을 청한다.",[["[명예 30 이상] 후원자로 이름을 올린다","시민들이 환호하며 선물을 안겼다. (전원 재력 +40, 정신력 +8, 명예 +3)","gold+40 sp+8 honor+3",0,0,"",30],["후원금을 낸다 (재력 -40)","(전원 명예 +6, 선행)","honor+6",1,40],["외면한다","(전원 명예 -2, 악행)","honor-2",-1]]],
+["골목 입구에서 하수인들이 통행세를 요구한다.",[["[악명 20 이상] 이름을 대며 겁을 준다","하수인들이 벌벌 떨며 길을 열었다. (전원 재력 +30, 정신력 +6)","gold+30 sp+6",0,0,"",-20],["싸워서 돌파한다","(전원 HP -8, E.G.O +1)","hp-8 ego+1"],["돈을 쥐어준다 (재력 -25)","(전원 정신력 +3)","sp+3",0,25]]],
+["비밀 경매장의 경비원이 초대장을 요구한다.",[["[명예 40 이상] 초청장을 제시한다","귀한 약품을 경매에서 구했다. (전원 HP +30, 앞면 확률 +8%, 5행동)","hp+30 b:ch:.08:5",0,0,"",40],["[악명 30 이상] 암시장 줄을 대어 장물을 챙긴다","(전원 재력 +60, 명예 -3, 악행)","gold+60 honor-3",-1,0,"",-30],["구경만 하고 돌아선다","(전원 정신력 +2)","sp+2"]]],
+["의무소 원장이 믿을 만한 해결사를 찾는다.",[["[명예 25 이상] 의뢰를 맡는다","믿음직한 일 처리에 보수가 나왔다. (전원 재력 +50, 명예 +2)","gold+50 honor+2",0,0,"",25],["의뢰를 거절한다","(전원 정신력 +1)","sp+1"]]],
+["오래된 사무소의 문서 보관소가 굳게 잠겨 있다.",[["[명예 35 이상] 열람 허가를 받는다","기록에서 적의 약점을 찾았다. (다음 적 HP -30, 정신력 +5)","eh-30 sp+5",0,0,"",35],["몰래 훔쳐본다 (코인 2개, 모두 앞면이면 성공)",["서류를 빼내 약점을 알아냈다. (다음 적 HP -20, 명예 -2)","eh-20 honor-2"],["경보가 울렸다. (전원 HP -8, 명예 -3)","hp-8 honor-3"],2,2],["포기한다","(전원 정신력 +1)","sp+1"]]],
+["길목마다 파티에 대한 소문이 퍼져 있다.",[["[명예 15 이상] 소문 덕분에 도움을 받는다","주민들이 몰래 약과 음식을 챙겨줬다. (전원 HP +20, 정신력 +5)","hp+20 sp+5",0,0,"",15],["[악명 15 이상] 소문의 공포를 이용한다","(다음 적 HP -20, 명예 -2)","eh-20 honor-2",-1,0,"",-15],["조용히 지나간다","(전원 정신력 +2)","sp+2"]]],
+["해결사 협회 심사관이 파티의 평판을 조사한다.",[["[명예 50 이상] 심사를 통과해 특별 보급품을 받는다","(전원 HP +40, 재력 +50, E.G.O +2)","hp+40 gold+50 ego+2",0,0,"",50],["정식 절차를 밟는다 (재력 -30)","(전원 명예 +5, 선행)","honor+5",1,30],["심사를 피한다","(전원 정신력 +2, 명예 -1)","sp+2 honor-1"]]]].forEach(e=>EVT.push(mkEv(e[0],e[1])));
+const EGOEV=[["벽의 균열 너머에서 낯선 힘이 속삭인다. E.G.O의 기운이다.",[["손을 뻗어 받아들인다 (코인 4개, 앞면 3개 이상이면 성공)",["기운이 몸에 스며들었다. 새로운 E.G.O를 얻었다! (정신력 -5)","eg+1 sp-5"],["기운이 거세게 튕겨냈다. (전원 정신력 -10, HP -8)","sp-10 hp-8"],4,3],["가까이 가지 않는다","(전원 정신력 +2)","sp+2"]]],
+["쓰러진 해결사의 품에서 붉게 빛나는 결정이 보인다.",[["결정을 집어 든다 (코인 3개, 모두 앞면이어야 성공)",["결정이 손안에서 녹아들었다. 새로운 E.G.O를 얻었다! (정신력 -5)","eg+1 sp-5"],["결정이 부서지며 파편이 박혔다. (전원 HP -10)","hp-10"],3,3],["결정을 두고 떠난다","(전원 명예 +2)","honor+2"]]],
+["낡은 제단 위에서 이름 모를 서약서가 펄럭인다.",[["서약에 손을 얹는다 (코인 5개, 앞면 4개 이상이면 성공)",["서약이 이루어졌다. 새로운 E.G.O를 얻었다! (정신력 -8)","eg+1 sp-8"],["서약이 반동을 일으켰다. (전원 HP -12, 정신력 -8)","hp-12 sp-8"],5,4],["서약서를 불태운다","(전원 정신력 +3, 명예 -1)","sp+3 honor-1"]]]].map(e=>mkEv(e[0],e[1]));
+EVT.forEach((e,i)=>{e.c.push(GEN[i%4],GEN[(i+1)%4])});
+const WPN={w1:{n:"철제 파이프",cost:60,rp:0,base:0,cp:1,d:"코인 위력 +1"},w2:{n:"특주 장검",cost:150,rp:40,base:2,cp:1,d:"기본 +2, 코인 위력 +1"},w3:{n:"공명 권총",cost:260,rp:100,base:0,cp:2,d:"코인 위력 +2"},w4:{n:"E.G.O 무기 「저녁 종」",cost:500,rp:280,base:3,cp:2,d:"기본 +3, 코인 위력 +2"}};
+const ARM={a1:{n:"가죽 코트",cost:50,rp:0,hp:8,ch:0,d:"HP +8"},a2:{n:"방탄 조끼",cost:130,rp:40,hp:15,ch:0,d:"HP +15"},a3:{n:"정신 안정 부적",cost:160,rp:100,hp:0,ch:.03,d:"앞면 확률 +3%"},a4:{n:"E.G.O 방어구 「노을 외투」",cost:450,rp:280,hp:20,ch:.04,d:"HP +20, 앞면 확률 +4%"}};
+WPN.w5={n:"도살장 대형 칼날",cost:800,rp:400,base:4,cp:3,d:"기본 +4, 코인 위력 +3"};WPN.w6={n:"지휘관의 총검",cost:1300,rp:550,base:5,cp:4,d:"기본 +5, 코인 위력 +4"};
+ARM.a5={n:"특수 합금 갑옷",cost:700,rp:400,hp:30,ch:.03,d:"HP +30, 앞면 확률 +3%"};ARM.a6={n:"거울의 외투",cost:1200,rp:550,hp:40,ch:.05,d:"HP +40, 앞면 확률 +5%"};
+WPN.w1b={n:"개조 야구방망이",cost:100,rp:0,base:1,cp:1,d:"기본 +1, 코인 위력 +1"};WPN.w7={n:"심판의 대검",cost:1800,rp:700,base:6,cp:5,d:"기본 +6, 코인 위력 +5"};
+ARM.a1b={n:"강화 헬멧 조끼",cost:90,rp:0,hp:11,ch:.01,d:"HP +11, 앞면 확률 +1%"};ARM.a7={n:"의체 외골격",cost:1600,rp:700,hp:55,ch:.06,d:"HP +55, 앞면 확률 +6%"};
+const GEAR={...WPN,...ARM};
+const REST={x:"천막 아래 간이 침대와 약품 상자가 놓여 있다. 의무병이 값을 확인하며 손을 내민다.",c:[
+{t:"응급 처치를 받는다 (재력 -30)",g:30,r:"붕대와 소독약으로 급한 상처를 막았다. (전원 HP +40)",fx:{hp:40}},
+{t:"정밀 치료를 받는다 (재력 -70)",g:70,r:"의무병이 밤새 상처를 꿰맸다. (전원 HP 전부 회복, 정신력 +15)",fx:{hp:999,sp:15}},
+{t:"정신 상담을 받는다 (재력 -25)",g:25,r:"따뜻한 차와 짧은 대화가 마음을 가라앉혔다. (전원 정신력 +25)",fx:{sp:25}},
+{t:"전투 약품을 산다 (재력 -35)",g:35,r:"각성제가 혈관을 달렸다. (전원 코인 위력 +2, 5행동)",fx:{buff:{k:"pw",v:2,t:5}}},
+{t:"집중 향을 산다 (재력 -30)",g:30,r:"맑은 향이 머리를 식혔다. (전원 앞면 확률 +10%, 5행동)",fx:{buff:{k:"ch",v:.1,t:5}}},
+{t:"진통 패치를 산다 (재력 -30)",g:30,r:"통증이 둔해졌다. (전원 5행동 동안 행동마다 HP +5)",fx:{buff:{k:"rg",v:5,t:5}}},
+{t:"그냥 쉬어간다",r:"딱딱한 바닥에서 눈만 붙였다. (전원 HP +10, 정신력 +5)",fx:{hp:10,sp:5}}]};
+const NB={kind:["{z}의 낡은 불빛 아래, 파티의 선택은 작은 온기를 남겼다.","누군가의 안도 섞인 숨소리가 들렸고, 파티는 한결 가벼운 걸음으로 걸었다.","도움을 받은 이들은 말없이 고개를 숙였다. {z}의 공기가 조금 따뜻해졌다."],
+dark:["{z}에 차가운 침묵이 내려앉았다. 파티의 선택은 누군가의 원망을 남겼다.","등 뒤에서 낮은 욕설이 들렸지만 아무도 돌아보지 않았다.","대가는 곧 돌아올 것이다. {z}의 어둠이 파티의 뒷모습을 오래 지켜보았다."],
+bet:["코인이 허공에서 돌았다. {z}의 정적 속에서 파티는 숨을 죽이고 결과를 지켜보았다.","동전이 바닥에 닿는 소리가 길게 울렸다. 운명은 이미 정해진 뒤였다."],
+paid:["지갑이 가벼워졌지만 {z}에서는 돈이 가장 믿을 만한 길잡이였다.","값을 치르자 거래는 깔끔하게 끝났다. 이 도시에서는 서로 이름을 묻지 않는 것이 예의다."],
+plain:["파티는 서로를 바라본 뒤 다시 {z}의 길을 따라 걸었다.","선택은 내려졌고, 되돌릴 수 없는 길이 {z}의 안개 속으로 이어졌다.","망설임은 짧았다. {z}에서는 오래 서 있는 쪽이 먼저 노려진다."]};
+const BR=["그때, 소란을 듣고 {e}이(가) 길을 막아섰다.","이 소동을 눈치챈 {e}이(가) 어둠 속에서 모습을 드러냈다.","피 냄새와 돈 냄새를 따라 {e}이(가) 몰려왔다.","좁은 길 끝에서 {e}이(가) 파티를 노려보고 있다."];
+const WHY=["숨겨둔 먹이를 지키려 한다.","자신의 영역을 침범한 자들을 쫓아낸다.","누군가의 지시로 길목을 지키고 있다.","도시의 소음에 홀려 이성을 잃었다.","코인 소리에 이끌려 나타났다.","오래전에 버려진 규칙을 맹목적으로 지킨다."];
+const order=pl=>Object.entries(pl).filter(([k,q])=>q.hp>0).sort((a,b)=>(a[1].ord||0)-(b[1].ord||0)||(a[0]<b[0]?-1:1)).map(x=>x[0]);
+const curId=()=>{const o=order(players);return o.length?o[((state.bq&&state.bq.length)?(state.tn||0):state.actions)%o.length]:null};
+const pc=(k,p)=>'<div class="card sm '+(p.hp<=0?"dead ":"")+(k===me?"me":"")+(state.phase==="run"&&k===curId()?" turn":"")+'"><div class="name">'+esc(p.name)+(k===me?" (나)":"")+(p.guard?" 🛡":"")+' <span class="mut">'+grade(p.rp)+" "+CLS[p.cls].n+" · "+FS(p)+'</span></div>'+((p.tt||[]).length?'<div class="mut">『'+esc(p.tt[p.tt.length-1])+'』'+(p.tt.length>1?' 외 '+(p.tt.length-1):'')+'</div>':'')+bar("hp",p.hp,p.maxHp)+'<div class="mut">HP '+p.hp+'/'+p.maxHp+' · 정신력 '+p.sp+' ('+Math.round(chance(p.sp,p.fac,p.ar,p.bf,p.rp)*100)+'%)'+(p.sp<=-45?" 패닉":"")+' · E.G.O '+"●".repeat(p.ego)+"○".repeat(5-p.ego)+'</div><div class="mut">재력 '+(p.gold||0)+' · 명예 '+(p.honor||0)+' · 성과 '+(p.rp||0)+((p.bf||[]).length?' · 버프 '+p.bf.map(b=>({pw:'위력+',ch:'앞면+',rg:'재생',pd:'위력-',bl:'출혈'})[b.k]+(b.k==='ch'?Math.round(b.v*100)+'%':(b.k==='pw'||b.k==='pd'||b.k==='bl')?b.v:'')+'('+b.t+')').join(' '):'')+'</div></div>';
+const WIC={w1:"🔧",w2:"🗡️",w3:"🔫",w4:"🔔"},CIC={blade:"🗡️",gun:"🔫",rec:"📕",tank:"🛡️",assa:"🔪"},ICN=Object.fromEntries(NOUN.map((n,i)=>[n,["🦷","📚","🧹","🎻","🐕","🪆","🕯️","💰"][i]]));
+const bs=(m,k)=>(m.bf||[]).filter(b=>b.k===k).reduce((a,b)=>a+b.v,0);
+const eic=e=>e.ic||ICN[e.n.split(" ").pop()]||"👁️";
+const gix=rp=>{let g=0;GT.forEach((t,i)=>{if((rp||0)>=t)g=i});return g};
+const EGOS={e1:{n:"붉은 눈",c:10,base:18,coins:4,cp:9,d:"코인 4개의 강력한 단일 공격"},e2:{n:"푸른 잔향",c:12,base:10,coins:3,cp:7,all:1,d:"모든 적과 동시에 합을 겨룬다"},e3:{n:"잿빛 가호",c:6,heal:1,base:12,coins:3,cp:6,san:8,d:"아군 HP 회복(12+앞면×6)과 정신력 +8"},e4:{n:"검은 서약",c:18,base:26,coins:3,cp:12,d:"위력이 매우 높지만 정신력을 크게 소모"},e5:{n:"황금 종소리",c:8,bk:1,coins:3,ch:.05,d:"앞면마다 아군 전원 코인 위력 +1, 앞면 확률 +5% (5행동)"}};
+const ITM={amp:{n:"응급 앰풀",cost:40,hp:40,d:"HP +40 (자신)"},calmp:{n:"정신 안정제",cost:40,sp:25,d:"정신력 +25 (자신)"},stim:{n:"각성 앰풀",cost:60,buff:{k:"pw",v:2,t:5},d:"코인 위력 +2 (5행동)"},egoc:{n:"E.G.O 결정",cost:50,ego:2,d:"E.G.O 게이지 +2"},mass:{n:"집단 회복제",cost:80,hpall:20,d:"살아있는 아군 전원 HP +20"}};
+const hf=m=>cl(1-(m.honor||0)*.003,.8,1.25),pc2=(x,m)=>Math.round(x.cost*hf(m));
+const fxTxt=f=>typeof f==="string"?(f==="atk"?"승리 시 졸개 강화":"승리 시 졸개 HP+10"):(f.deb?"승리 시 "+f.deb.n+" "+f.deb.t+"턴":"승리 시 자가 회복·강화");
+const ISHOP=m=>'<div class="card"><div class="name" style="margin-bottom:6px">소모품 상점 (재력 '+(m.gold||0)+')</div>'+Object.entries(ITM).map(([k,x])=>'<div style="margin-bottom:6px"><b>'+x.n+'</b> <span class="mut">'+x.d+' · 보유 '+((m.it||{})[k]||0)+'</span> <button data-it="'+k+'"'+((m.gold||0)<x.cost?" disabled":"")+'>'+x.cost+' 구매</button></div>').join("")+'<div class="mut">전투 중 자기 차례에 사용할 수 있다. 명예가 높으면 상점 가격이 최대 20% 싸지고, 낮으면 최대 25% 비싸진다.</div></div>';
+async function buyItem(id){const m=players[me],x0=ITM[id],x={...x0,cost:pc2(x0,m)};if(busy||!m||(m.gold||0)<x.cost)return;busy=true;try{await db.doc("players/"+me).update({gold:(m.gold||0)-x.cost,it:{...(m.it||{}),[id]:((m.it||{})[id]||0)+1}})}catch(e){console.error(e)}busy=false;render()}
+let reg={nm:"",fc:"solo",cls:""},adm=false,isOwner=false,notice="",adArm="";let bsel=0;const bselIdx=()=>{const u=state.bu||[];return u[bsel]===0?bsel:Math.max(0,u.findIndex(x=>!x))};
+const bossTop=n=>{const e=n.es[0],bi=bselIdx(),bu=state.bu||[];return '<div class="mut">라운드 '+state.round+' · 남은 행동 '+Math.max(0,(state.bq||[]).length-state.actions)+' · 현재 차례: '+esc((players[curId()]||{}).name||'-')+(curId()===me?' (나)':'')+'</div><div class="card'+(tgtIdx(state.eh)===0?' sel':'')+'" data-t="0" style="margin:6px 0 0;cursor:pointer"><div class="name">'+e.ic+' '+esc(state.eg&&e.mech&&e.mech.ego&&e.mech.ego.name?e.mech.ego.name:e.n)+(n.boss===2?' · 보스':' · 중간 보스')+'</div><div class="mut"><i>'+esc(e.d)+'</i></div>'+(e.mt?'<div class="mut">'+esc(e.mt)+'</div>':'')+bar("en",state.eh[0],e.hp)+'<div class="mut">HP '+state.eh[0]+'/'+e.hp+'</div>'+(state.eg?'<div class="mut" style="color:var(--acc)">🔥 에고 발동</div>':'')+'</div>'+((state.ex||[]).length?'<div class="en-grid">'+(state.ex||[]).map((m,j)=>'<div class="card'+(tgtIdx(state.eh)===j+1?' sel':'')+(state.eh[j+1]<=0?' dead':'')+'" data-t="'+(j+1)+'" style="margin:0;cursor:pointer"><div class="name">'+(m.ic||'')+' '+esc(m.n)+'</div>'+bar('en',state.eh[j+1],m.hp)+'<div class="mut">HP '+state.eh[j+1]+'/'+m.hp+'</div></div>').join('')+'</div>':'')+'<div class="name" style="margin:10px 0 4px">이번 라운드 보스 스킬 — 합을 걸 스킬을 눌러 지정 (스킬마다 한 번씩, 혼자서도 전부 합 가능)</div><div class="en-grid">'+(state.bq||[]).map((si,j)=>{const k=SKS(e,state.eg)[si],kk=bkEff(e,k,state.eh[0],state.round,state.eg);return '<div class="card'+(j===bi&&!bu[j]?" sel":"")+(bu[j]?" dead":"")+'" data-bs="'+j+'" style="margin:0;cursor:pointer"><div class="name">'+(k.ult?'✨ ':'')+esc(k.n)+'</div><div class="mut">코인 '+k.coins+' · 기본 '+kk.base+' · +'+kk.cp+'</div><div class="mut">'+(bu[j]?"합 진행됨":"지정 가능")+(k.fx?' · '+fxTxt(k.fx):'')+'</div></div>'}).join("")+'</div></div>'};
+const ACH=[
+{id:"a1",n:"첫 승리",d:"전투에서 처음 승리",f:(q,c)=>c.win},{id:"a2",n:"중간 보스 사냥꾼",d:"중간 보스 처치",f:(q,c)=>c.win&&c.boss===1},{id:"a3",n:"보스 사냥꾼",d:"보스 처치",f:(q,c)=>c.win&&c.boss===2},
+{id:"a4",n:"뒷골목 돌파",d:"1세트 클리어",f:(q,c)=>c.win&&c.boss===2&&c.set===0},{id:"a5",n:"이단의 마을 돌파",d:"2세트 클리어",f:(q,c)=>c.win&&c.boss===2&&c.set===1},{id:"a6",n:"워프열차 하차",d:"3세트 클리어",f:(q,c)=>c.win&&c.boss===2&&c.set===2},{id:"a7",n:"지부를 무너뜨린 자",d:"4세트 클리어",f:(q,c)=>c.win&&c.boss===2&&c.set===3},
+{id:"a8",n:"전 세트 제패",d:"모든 세트 클리어",f:(q,c)=>c.fin},{id:"a9",n:"외로운 늑대",d:"혼자서 보스 처치",f:(q,c)=>c.win&&c.boss===2&&c.solo},
+{id:"b1",n:"6급 해결사",d:"등급 6급 달성",f:q=>gix(q.rp)>=3},{id:"b2",n:"3급 해결사",d:"등급 3급 달성",f:q=>gix(q.rp)>=6},{id:"b3",n:"1급 해결사",d:"등급 1급 달성",f:q=>gix(q.rp)>=8},
+{id:"c1",n:"두둑한 지갑",d:"재력 500 보유",f:q=>q.gold>=500},{id:"c2",n:"대부호",d:"재력 2000 보유",f:q=>q.gold>=2000},{id:"c3",n:"명예로운 자",d:"명예 30 이상",f:q=>q.honor>=30},{id:"c4",n:"악명 높은 자",d:"명예 -30 이하",f:q=>q.honor<=-30},
+{id:"d1",n:"칭호 수집가",d:"칭호 3개 획득",f:q=>(q.tt||[]).length>=3},{id:"d2",n:"칭호 애호가",d:"칭호 8개 획득",f:q=>(q.tt||[]).length>=8},{id:"d3",n:"기술자",d:"기술 3개 보유",f:q=>(q.sk||[]).length>=3},{id:"d4",n:"기술의 달인",d:"기술 7개 보유",f:q=>(q.sk||[]).length>=7},{id:"d5",n:"완전무장",d:"무기와 방어구 착용",f:q=>!!(q.wp&&q.ar)},
+{id:"e1",n:"폭주",d:"E.G.O 개방 사용",f:(q,c,k)=>c.type.startsWith("g:")&&c.me===k},{id:"e2",n:"소모품 애용자",d:"소모품 사용",f:(q,c,k)=>c.type.startsWith("i:")&&c.me===k},{id:"e3",n:"정신 붕괴",d:"정신력 -45 도달",f:q=>q.sp<=-45},{id:"e4",n:"평정심",d:"정신력 45 도달",f:q=>q.sp>=45}];
+const ACHC=m=>'<div class="card"><div class="name" style="margin-bottom:6px">업적 ('+(m.ac||[]).length+'/'+ACH.length+')</div><div class="en-grid">'+ACH.map(a=>{const ok=(m.ac||[]).includes(a.id);return '<div class="mut" style="'+(ok?'':'opacity:.5')+'">'+(ok?'🏆 ':'🔒 ')+'<b>'+a.n+'</b> — '+a.d+'</div>'}).join("")+'</div></div>';
+const SKS=(e,eg)=>(eg&&e.egoSk)||e.skills;
+const nsk=(e,eg)=>eg?SKS(e,eg).length:(e.nu===undefined?e.skills.length:e.nu);
+const bkEff=(e,bk,h,rd,eg)=>{const m=e.mech||{};let b=bk.base,cp=bk.cp;
+  if(m.enr&&h<e.hp*m.enr.t){cp=Math.round(cp*m.enr.cp);b=Math.round(b*(m.enr.b||1))}
+  if(eg&&m.ego){cp=Math.round(cp*m.ego.cp);b=Math.round(b*m.ego.b)}
+  if(m.ramp)cp+=Math.floor((rd-1)*m.ramp);
+  return{base:b,coins:bk.coins,cp}};
+const fOk=(f,m)=>f==="finger"?String(m.fac).startsWith("fg"):m.fac===f;
+const SKL={
+rush:{n:"돌진",cost:50,rp:0,c:5,base:4,coins:3,cp:5,d:"코인 3개의 값싼 돌진."},
+stab:{n:"급소 찌르기",cost:80,rp:40,c:8,base:2,coins:2,cp:10,d:"코인 위력이 높은 일격."},
+rain:{n:"연쇄 사격",cost:100,rp:100,c:12,base:3,coins:4,cp:5,d:"코인 4개로 합을 이어간다."},
+sweep:{n:"휩쓸기",cost:140,rp:100,c:14,base:4,coins:2,cp:5,all:1,d:"모든 적과 동시에 합을 겨룬다."},
+calm:{n:"정신 안정",cost:70,rp:0,c:6,san:1,base:6,coins:3,cp:3,d:"코인 3개로 아군 전원의 정신력 회복 (6+앞면×3)."},
+rally:{n:"전의 고양",cost:90,rp:40,c:8,coins:3,bk:"pw",per:1,t:5,d:"코인 3개, 앞면마다 아군 전원 코인 위력 +1 (5행동)."},
+song:{n:"격려의 노래",cost:110,rp:100,c:8,coins:3,bk:"ch",per:.04,t:5,d:"코인 3개, 앞면마다 아군 전원 앞면 확률 +4% (5행동)."},
+edge:{n:"관통 일섬",cost:160,rp:180,c:12,base:8,coins:3,cp:9,d:"코인 위력이 높은 단일 일격."},
+chain:{n:"연타",cost:120,rp:100,c:9,base:2,coins:5,cp:4,d:"코인 5개로 합을 길게 이어간다."},
+focus:{n:"집중 사격",cost:220,rp:280,c:14,base:10,coins:4,cp:10,d:"코인 4개의 강력한 한 방."},
+mend:{n:"야전 치료",cost:130,rp:100,c:8,hl:1,base:8,coins:3,cp:5,d:"코인 3개로 아군 전원 회복 (8+앞면×5)."},
+rage:{n:"광란의 난무",cost:300,rp:400,c:16,base:6,coins:3,cp:7,all:1,d:"모든 적과 동시에 합을 겨루는 강화형 휩쓸기."},
+rift:{n:"균열 베기",cost:180,rp:180,eg:3,base:20,coins:3,cp:9,d:"E.G.O 게이지를 쓰는 필살기."}};
+const off=(a,m,c)=>a==="sk"?m.sp-c.sk.c<-45:a.startsWith("g:")?(m.ego<3||!(m.eo||[]).includes(a.slice(2))||m.sp-(EGOS[a.slice(2)]?EGOS[a.slice(2)].c:10)<-45):a.startsWith("x:")?(x=>x.eg?m.ego<x.eg:m.sp-x.c<-45)(SKL[a.slice(2)]):a.startsWith("i:")?!(((m.it||{})[a.slice(2)])>0):false;
+Object.values(SKL).forEach(x=>{x.cost=Math.round(x.cost*1.5)});
+const HOWTO='<div class="card"><div class="name" style="margin-bottom:6px">함께 하는 방법</div><div class="mut">1) 방장이 6자리 비공개 방을 만들어요.<br>2) 친구는 이 사이트에서 자기 계정 ID를 복사해 방장에게 보내요.<br>3) 방장이 Firebase Firestore의 해당 방 members 컬렉션에 친구 UID를 등록해요.<br>4) 초대받은 친구는 방 코드로 입장한 뒤 이름, 소속, 클래스를 등록해요.<br>5) 모두 모이면 누구든 의뢰를 시작할 수 있어요. 선택지는 먼저 누른 사람의 선택이 파티 전체의 선택이 되고, 전투는 등록 순서대로 진행돼요.</div></div>';
+const mkEs=(r,i,d,pk)=>{const b=i===4,cnt=b?1:i<2?2+Math.floor(r()*3):i===2?1+Math.floor(r()*3):2,f=b?1.7:[1,1,.7,.55,.45][cnt];
+  return Array.from({length:cnt},()=>({n:b?pk(BOSS):pk(PRE)+" "+pk(NOUN),d:b?"도시가 숨을 죽이는 이유":d+"에서 일그러진 왜곡체",hp:Math.round((55+i*22)*f*(cnt>1&&i<2?.9:1)),a:{base:3+i,coins:2+(i>1?1:0)+(b?1:0),cp:4+i},p:b?.58:.5,aoe:b,w:b?"의식을 방해하는 자들을 용납하지 않는다.":pk(WHY)}))};
+const K=(n,c,b,p,fx)=>({n,c,b,p,fx});
+const GSK=[K("강타",2,1.2,1),K("연속 베기",3,.9,1),K("돌진",2,1.1,1.1),K("마지막 발악",4,.7,.8)];
+const SETS=[
+{n:"1세트 · 뒷골목",zs:["뒷골목","골목 끝 노점가","폐건물 지하","낡은 공터"],op:["{z}에서 쓰레기 더미가 바람에 흔들린다.","{z}의 담벼락마다 낙서가 가득하다. 누군가 지켜보는 기분이다.","{z} 너머로 의체 수리소의 불빛이 깜빡인다."],mobs:[["뒷골목의 쥐","🐀"],["싸구려 의체를 장착한 사람","🦾"],["약탈자","🪓"]],
+ intro:"도시의 뒷골목. 이곳에서는 의뢰 한 건이 하루치 목숨 값이다.",clear:"몰락한 G사 부장이 쓰러지자 뒷골목의 소란이 가라앉았다.",
+ mid:[{n:"콩콩이파 보스",ic:"🔨",d:"뒷골목 조직을 이끄는 우두머리",sk:[K("쇠파이프 난타",3,.9,1),K("패거리 몰이",4,.7,.9),K("깨진 병 휘두르기",2,1.2,1),K("조직의 한 방",2,1.6,1.1)]},{n:"아이드",ic:"👁️",d:"골목을 감시하는 추적자",sk:[K("집요한 응시",3,.8,1),K("사각의 일격",2,1.4,1.1),K("연속 추적",4,.7,.9),K("그림자 낙인",2,1.2,1.2)]}],
+ boss:{n:"몰락한 G사 부장",ic:"💼",d:"무너진 회사의 마지막 책임자",init:2,mt:"졸개 2마리와 함께 등장 · 명령 스킬이 합에서 이기면 졸개가 강화되거나 회복한다",sk:[K("울리기",2,1.2,1),K("공격 명령",1,.8,.8,"atk"),K("방어 명령",1,.6,.6,"def")]}},
+{n:"2세트 · 이단의 마을",zs:["이단의 마을 입구","불탄 예배당","신문의 광장","지하 묘지"],op:["{z}에서 향 타는 냄새와 성가가 섞여 흘러나온다.","{z}의 벽마다 정체불명의 상징이 그려져 있다.","{z} 위로 종이 한 번 울리고 모두가 고개를 숙인다."],mobs:[["이단 신문관","⛓️"],["뒷골목의 쥐","🐀"],["광신도","🕯️"]],
+ intro:"이단들로 가득 찬 마을. 기도 소리 아래로 불길한 기척이 깔려 있다.",clear:"크로머가 쓰러지자 마을을 감싸던 성가가 멎었다.",
+ mid:[{n:"귀도",ic:"🔨",d:"큰 망치를 휘두르는 사내",sk:[K("망치 내려찍기",2,1.5,1.2),K("휩쓸기",3,1,1),K("땅울림",4,.7,.9),K("몰아치기",3,.9,1.1)]},{n:"이단 집행관",ic:"🗡️",d:"이단의 형을 집행하는 자",sk:[K("집행 선고",2,1.4,1.1),K("참수의 일섬",3,1,1.1),K("낙인 찍기",4,.7,.9),K("속죄의 칼날",3,1,1)]}],
+ boss:{n:"크로머",ic:"👹",d:"마을을 지배하는 존재",mt:"HP 30% 이하에서 「온전한 인간을 꿈꾸는 크로머」로 변화",sk:[K("정화",3,.9,1,{deb:{k:"pd",v:2,t:2,n:"코인 위력 감소"}}),K("깊은 찌르기",1,3.2,2.4,{deb:{k:"bl",v:4,t:3,n:"출혈"}})],egoSk:[K("무구한 날개짓",5,1.3,1.3),K("영예로운 쥐어짐",3,1,1,{deb:{k:"pd",v:2,t:5,n:"코인 위력 감소"}}),K("첫 사랑의 날개",2,1,1,{self:{heal:30,pw:3}})],mech:{ego:{t:.3,cp:1,b:1,dm:1,name:"온전한 인간을 꿈꾸는 크로머",msg:"🪽 크로머가 온전한 인간을 꿈꾸며 모습을 바꾼다!"}}}},
+{n:"3세트 · 워프열차",zs:["워프열차 승강장","객실 칸","연결 통로","기관실 앞"],op:["{z}에 차가운 형광등이 깜빡인다.","{z}의 안내 방송이 알 수 없는 말로 흘러나온다.","{z}를 지나는 열차의 진동이 발밑을 흔든다."],mobs:[["이성을 잃어버린 시민 피주머니","🩸"],["이성을 뺏겨버린 W사 직원 피주머니","🩸"]],
+ intro:"워프열차. 어디로 가는지 아무도 모르는 열차가 파티를 삼킨다.",clear:"카세티가 쓰러지자 열차가 서서히 멈춰 섰다.",
+ mid:[{n:"샤샤",ic:"🩸",d:"카세티의 권속",sk:[K("흡혈 돌진",3,.9,1),K("피주머니 투척",3,.9,1),K("권속의 비명",4,.7,.9),K("혈흔 휩쓸기",2,1.4,1.1),K("주인의 이름으로",2,1.6,1.2)]}],
+ boss:{n:"카세티",ic:"🚆",d:"6권속 혈귀",sk:[K("혈귀의 포효",3,.9,1),K("붉은 손톱",2,1.5,1.2),K("피의 연회",4,.7,.9),K("권속 소환령",3,1,1),K("6번째 흡혈",2,1.7,1.3)]}},
+{n:"4세트 · 미정",zs:D,op:["{z}에 낯선 기운이 감돈다.","{z}의 바람이 심상치 않다.","{z}에서 알 수 없는 소리가 울린다."],mobs:null,intro:"새로운 구역에 발을 들였다.",clear:"이 구역의 보스가 쓰러졌다.",
+ mid:[{n:"미정 중간 보스 A",ic:"❔",d:"임시 중간 보스",sk:GSK},{n:"미정 중간 보스 B",ic:"❔",d:"임시 중간 보스",sk:GSK}],boss:{n:"미정 보스",ic:"❔",d:"임시 보스",sk:[...GSK,K("필살기",2,1.8,1.3)]}},
+{n:"5세트 · 미정",zs:D,op:["{z}에 낯선 기운이 감돈다.","{z}의 바람이 심상치 않다.","{z}에서 알 수 없는 소리가 울린다."],mobs:null,intro:"마지막 구역. 도시의 가장 깊은 곳이다.",clear:"모든 보스가 쓰러졌다.",
+ mid:[{n:"미정 중간 보스 C",ic:"❔",d:"임시 중간 보스",sk:GSK},{n:"미정 중간 보스 D",ic:"❔",d:"임시 중간 보스",sk:GSK}],boss:{n:"미정 최종 보스",ic:"❔",d:"임시 최종 보스",sk:[...GSK,K("필살기",2,1.8,1.3)]}}];
+const SET4=[
+{n:"4세트 · 엄지 지부",zs:["엄지 지부 정문","상납금 수금실","지부 훈련장","지부 지하 금고"],op:["{z}에서 흑운회 깃발이 흔들린다.","{z}의 복도마다 조직원들이 줄지어 서 있다.","{z} 너머로 주먹을 부딪히는 소리가 울린다."],
+ mobs:[["상납금을 제출하려 온 흑운회 조직원","💼",.8],["엄지 솔다토 1","🥊",.8],["엄지 솔다토 2","🥊",1],["엄지 솔다토 3","🥊",1.25],["엄지 솔다토 4","🥊",1.5]],
+ intro:"엄지의 지부. 상납금과 주먹이 오가는 곳이다.",clear:"뇌횡이 쓰러지자 엄지 지부의 주먹 소리가 멎었다.",
+ mid:[{n:"다프로네",ic:"🥊",d:"엄지 카포 1",sk:[K("연속 주먹",3,.9,1),K("상납 독촉",2,1.3,1.1),K("카포의 호령",4,.7,.9),K("철권 돌진",2,1.5,1.2)],tr:["엄지의 카포를 꺾은 자","다프로네의 주먹 장갑","w",4]},{n:"도르네",ic:"🥊",d:"엄지 카포 2",sk:[K("방패 가르기",3,.9,1),K("뼈 부수기",2,1.5,1.2),K("엄지의 명령",4,.7,.9),K("연타 훅",3,1,1)],tr:["카포 2를 쓰러뜨린 자","도르네의 방탄 코트","a",4]}],
+ boss:{n:"뇌횡",ic:"⚡",d:"엄지 카포 4",sk:[K("번개 잽",4,.7,.9),K("뇌명",3,1,1),K("엄지의 철권",2,1.5,1.2),K("전격 연타",3,1.1,1)],ult:K("뇌횡의 일격",3,2.2,1.5),mech:{summon:3,ult:5,enr:{t:.5,cp:1.4,b:1.2}},mt:"3턴마다 부하 2명 소환 · 5턴마다 강력한 스킬 · HP 50% 미만 시 코인 위력 증가",tr:["엄지 지부를 무너뜨린 자","뇌횡의 번개 주먹","w",5]}},
+{n:"4세트 · 중지 지부",zs:["중지 지부 입구","이발소 거리","지부 연회장","지부 옥상 정원"],op:["{z}에서 가위 소리와 호통이 섞여 들린다.","{z}의 거울마다 조직원의 얼굴이 비친다.","{z}에 의리와 충성을 외치는 구호가 울린다."],
+ mobs:[["중지 작은 아우","💈",.8],["중지 큰 아우","💈",1.2],["중지 조직원","💈",1]],
+ intro:"중지의 지부. 의리와 충성을 외치는 목소리가 울린다.",clear:"리카르도가 쓰러지자 지부의 소란이 가라앉았다.",
+ mid:[{n:"리카르도",ic:"💈",d:"중지 작은 형님",sk:[K("작은 형님의 일갈",3,.9,1),K("의리의 주먹",2,1.4,1.1),K("충성 강요",4,.7,.9),K("이발소 습격",3,1,1)],tr:["작은 형님을 눕힌 자","작은 형님의 구두","a",4]},{n:"키라",ic:"🔪",d:"중지의 해결사",sk:[K("은밀한 단검",2,1.5,1.2),K("연쇄 베기",4,.7,.9),K("그림자 스텝",3,1,1),K("급소 찌르기",2,1.6,1.2)],tr:["키라의 눈을 마주한 자","키라의 단검","w",4]}],
+ boss:{n:"리카르도",ic:"💈",d:"헤어쿠폰을 잃어버린 자",sk:[K("잃어버린 쿠폰",3,.9,1),K("분노의 가위질",4,.7,.9),K("의리 없는 자 응징",2,1.5,1.2),K("충성의 일갈",3,1.1,1)],ult:K("마지막 헤어컷",3,2.2,1.5),mech:{ramp:.8,ult:5},mt:"턴이 지날수록 합 위력 증가 · 5턴마다 강력한 스킬",tr:["헤어쿠폰을 되찾아 준 자","리카르도의 반짝이는 가발","a",5]}},
+{n:"4세트 · 검지 지부",zs:["검지 지부 대기실","지령 전달소","수행자의 정원","지령의 방"],op:["{z}에 지령을 읊는 낮은 목소리가 흐른다.","{z}의 복도에 발소리 하나 나지 않는다.","{z}에서 모두가 같은 방향을 바라본다."],
+ mobs:[["검지의 수행자","📜",1],["검지의 전령","📨",.9]],
+ intro:"검지의 지부. 지령이 모든 것을 정한다.",clear:"소라가 쓰러지자 지령의 속삭임이 멎었다.",
+ mid:[{n:"검지의 대행자",ic:"📜",d:"지령을 거부한 이들의 공포",sk:[K("거부자 처단",2,1.5,1.2),K("지령 전달",4,.7,.9),K("그림자 수행",3,1,1),K("대행의 일격",3,1.1,1.1)],tr:["지령을 거부한 자","대행자의 지령서","a",4]}],
+ boss:{n:"소라",ic:"👧",d:"지령과 자신의 의지가 맞아버린 소녀",sk:[K("지령 수행",3,.9,1),K("주저 없는 일격",2,1.4,1.1),K("속삭이는 칼날",4,.7,.9),K("의지의 발걸음",3,1,1)],egoSk:[K("에고: 의지의 일섬",3,1.2,1.2),K("에고: 지령의 꽃",4,.9,1.1),K("에고: 맞아버린 소녀",2,1.7,1.4),K("에고: 끝없는 수행",5,.8,1)],mech:{ego:{t:.7,cp:1.35,b:1.3,dm:.7}},mt:"HP 70% 미만에서 에고 발동: 스킬 교체 · 코인 위력, 공격, 방어 대폭 상승",tr:["의지가 맞아버린 소녀를 구한 자","소라의 의지","w",5]}}];
+const SX=(seed,set)=>set===3?{...SETS[3],...SET4[Math.floor(mul(seed*13+5)()*3)]}:SETS[set];
+const TRM={"콩콩이파 보스":["뒷골목의 무법자","콩콩이파의 쇠파이프","w",1],"아이드":["그림자를 쫓은 자","아이드의 추적 고글","a",1],"몰락한 G사 부장":["결재를 거부한 자","G사 부장의 만년필 창","w",2],"귀도":["망치를 꺾은 자","귀도의 큰 망치","w",2],"이단 집행관":["집행을 거스른 자","집행관의 검은 외투","a",2],"크로머":["이단의 마을을 끝낸 자","크로머의 붉은 낙인 외투","a",3],"샤샤":["권속을 베어낸 자","샤샤의 혈흔 장갑","w",3],"카세티":["혈귀를 쓰러뜨린 자","혈귀의 송곳니","w",4]};
+const regTr=t=>{const id=t[2]+"~"+t[1],tier=t[3],it=t[2]==="w"?{n:t[1],cost:tier*220,rp:0,base:tier+1,cp:tier,d:"전리품 · 기본 +"+(tier+1)+", 코인 위력 +"+tier,tr:1}:{n:t[1],cost:tier*220,rp:0,hp:8+tier*7,ch:.01*tier,d:"전리품 · HP +"+(8+tier*7)+", 앞면 확률 +"+tier+"%",tr:1};(t[2]==="w"?WPN:ARM)[id]=it;GEAR[id]=it};
+[...SETS.flatMap(S=>[...S.mid,S.boss]),...SET4.flatMap(S=>[...S.mid,S.boss])].forEach(d=>{const t=d.tr||TRM[d.n];if(t){d.tr=t;regTr(t)}});
+Object.values(SKL).forEach(x=>{x.rp=Math.round(x.rp*1.65)});Object.values(GEAR).forEach(x=>{x.rp=Math.round(x.rp*1.65)});
+const DM=[.6,.75,1,.7,1.2],SM=[.75,.85,1,.9,1],MM=[1,1,1,.7,1];
+const mkBoss=(d,gs,kind)=>{const se=Math.floor(gs/10),sb=(3+gs/3)*SM[se],sc=(4+gs/4)*SM[se],f=k=>({n:k.n,coins:k.c+(gs>=20?1:0),base:Math.round(k.b*sb),cp:Math.round(k.p*sc),fx:k.fx}),skills=d.sk.map(f),nu=skills.length;
+  if(d.ult)skills.push({...f(d.ult),ult:1});
+  return{n:d.n,ic:d.ic,d:d.d||"",mt:d.mt||"",hp:Math.round((70+gs*8)*(kind===1?3:4)*DM[se]),p:.55,skills,nu:d.ult?nu:undefined,egoSk:d.egoSk?d.egoSk.map(f):undefined,mech:d.mech,tr:d.tr,a:skills[0],w:""}};
+const mkOne=(S,gs,f,pk)=>{const se=Math.floor(gs/10),m=S.mobs?pk(S.mobs):[pk(PRE)+" "+pk(NOUN),null],mm=m[2]||1,sq=Math.sqrt(mm);
+  return{n:m[0],ic:m[1],d:S.n.split(" · ")[1]+"의 적",hp:Math.round((40+gs*7)*f*mm*DM[se]),a:{base:Math.max(2,Math.round((3+Math.floor(gs/4))*sq*SM[se]*MM[se])),coins:Math.min(se===3?3:9,2+(gs>=6?1:0)+(gs>=20?1:0)+(gs>=36&&se!==3?1:0)),cp:Math.max(3,Math.round((4+Math.floor(gs/5))*sq*SM[se]*MM[se]))},p:.5,w:pk(WHY)}};
+const mkMobs=(r,gs,st,S,pk)=>{const cnt=st%5<2?2+Math.floor(r()*3):1+Math.floor(r()*2),f=[1,1,.7,.55,.45][cnt];return Array.from({length:cnt},()=>mkOne(S,gs,f,pk))};
+const plans={};
+function plan(seed,set){const key=seed+"-"+set;if(plans[key])return plans[key];const S=SX(seed,set),r=mul(seed*7+set*131+1),pk=a=>a[Math.floor(r()*a.length)],o=[];let last=-1;
+  for(let st=0;st<10;st++){const gs=set*10+st;let d;do d=Math.floor(r()*S.zs.length);while(d===last&&S.zs.length>1);last=d;const z=(st+1)+"스테이지 · "+S.zs[d];
+    o.push({t:"scene",z,o:pk(S.op).replace("{z}",S.zs[d]),ev:(st>=1&&r()<.14)?pk(EGOEV):pk(EVT)});
+    if(st===4||st===9){const def=st===4?pk(S.mid):S.boss;o.push({t:"battle",z:z+(st===4?" · 중간 보스":" · 보스"),es:[mkBoss(def,gs,st===4?1:2)],xs:def.init?Array.from({length:def.init},()=>mkOne(S,gs,.8,pk)):undefined,boss:st===4?1:2})}
+    else o.push({t:"battle",z,es:mkMobs(r,gs,st,S,pk)});
+    if(st===3||st===8)o.push({t:"scene",z:"중간 휴식 · 야전 의무소",o:"전투의 소음이 가라앉은 뒤, 간이 천막 아래 의무소 불빛이 보인다.",ev:REST})}
+  if(set===4)o.push({t:"end",z:"에필로그"});return plans[key]=o}
+const ENDS=["이름 모를 해결사들이 남긴 선행은 소문이 되어 도시 곳곳에 번졌다. 의뢰서에는 완료 도장이 찍혔다.","의뢰서에는 조용히 완료 도장이 찍혔다. 해결사들은 각자의 골목으로 흩어졌다.","도시는 차갑게 의뢰 완료를 선언했다. 남겨진 것은 보수와 침묵뿐이었다."];
+function clash(A,B,pa,pb){let ca=A.coins,cb=B.coins,Ha=0,Hb=0,ha=0,ta=0,hb=0,tb=0,ra=0,rb=0;const L=[],rd=[];
+  while(ca>0&&cb>0){const x=+(Math.random()<pa),y=+(Math.random()<pb);x?ha++:ta++;y?hb++:tb++;
+    const va=A.base+(Ha+x)*A.cp,vb=B.base+(Hb+y)*B.cp;L.push((x?"●":"○")+va+":"+(y?"●":"○")+vb);rd.push({x,y,va,vb,na:Ha+x,nb:Hb+y});
+    if(va>vb){Ha+=x;cb--;ra++}else if(vb>va){Hb+=y;ca--;rb++}else{ca--;cb--}}
+  let w="T",d=0;
+  if(ca>0){for(let i=0;i<ca;i++){const x=+(Math.random()<pa);x?ha++:ta++;Ha+=x}w="A";d=A.base+Ha*A.cp}
+  else if(cb>0){for(let i=0;i<cb;i++){const y=+(Math.random()<pb);y?hb++:tb++;Hb+=y}w="B";d=B.base+Hb*B.cp}
+  return{w,d,L:L.join(" / "),ha,ta,hb,tb,ra,rb,rd}}
+const chance=(sp,f,a,bf,rp)=>cl(.5+sp/100+(FAC[f]?FAC[f].ch:0)+((ARM[a]||{}).ch||0)+bs({bf},"ch")+gix(rp)*.01,.05,.95);
+const flip=(n,sp)=>{let h=0,s="";for(let i=0;i<n;i++){const o=Math.random()<chance(sp);h+=o?1:0;s+=o?"●":"○"}return{h,s}};
+let db,me,state=null,players={},logs=[],clashes=[],armed=false,busy=false,ready=false;
+const msg=t=>{$("#app").innerHTML='<div class="card">'+esc(t)+'</div>'};
+const LOBBY={phase:"lobby",seed:0,idx:0,enemyHp:0,actions:0,round:1,karma:0,last:""};
+const pickSk=(len,k)=>{const a=[...Array(len).keys()];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,Math.min(k,len))};
+const go=(set,i,eh,k,s)=>{const n=plan(state.seed,set)[i],bq=n.t==="battle"&&n.boss?pickSk(nsk(n.es[0],false),Math.max(3,Math.min(5,order(players).length+2))):[];
+  return{phase:"run",seed:state.seed,set,idx:i,eh:n.t==="battle"?[...n.es.map(e=>Math.max(8,e.hp+Math.round((eh||0)/n.es.length))),...(n.xs||[]).map(m=>m.hp)]:[],bq,bu:bq.map(()=>0),ex:n.t==="battle"&&n.xs?n.xs:[],eg:false,bbuf:null,actions:0,round:1,karma:k,last:"",story:s||""}};
+const clone=()=>{const o={};for(const k in players)o[k]={gold:0,honor:0,rp:0,bf:[],it:{},ac:[],eo:[],...players[k]};return o};
+function startGameListeners(){
+  const to=setTimeout(()=>{if(!ready)msg("연결이 늦어지고 있어요. 새로고침해 주세요.")},10000);
+  const er=(e)=>{console.error("Firestore listener error",e);msg("게임 데이터 연결 오류: "+(e.code||e.message||e)+". Firestore 규칙과 방 초대를 확인해 주세요.")};
+  db.doc("game/v3").onSnapshot(s=>{ready=true;clearTimeout(to);
+    if(!s.exists){db.doc("game/v3").set(LOBBY).catch(er);return}
+    state=s.data();if(state.phase==="run"&&!Array.isArray(state.eh)||state.set===undefined)state={...LOBBY,last:"업데이트로 의뢰가 초기화되었다."};render()},er);
+  db.collection("players").onSnapshot(q=>{players={};q.docs.forEach(d=>players[d.id]=d.data());render()},er);
+  db.collection("log").orderBy("t","desc").limit(40).onSnapshot(q=>{logs=q.docs.map(d=>d.data().msg);render()},er);
+  db.doc("game/clash").onSnapshot(s=>{const d=s.exists?s.data():{},id=d.ev&&d.ev.id;clashes=d.l||[];if(lastEv===null)lastEv=id||"";else if(id&&id!==lastEv){lastEv=id;playClash(d.ev.list||[])}render()},er);
+  db.doc("game/notice").onSnapshot(s=>{notice=s.exists?s.data().t||"":"";$("#nt").innerHTML=notice?'<div class="card" style="border-color:var(--acc)">📢 '+esc(notice)+'</div>':"";if(adm)render()},er);
+  adm=location.hash==="#admin";addEventListener("hashchange",()=>{adm=location.hash==="#admin";render()});if(isOwner)$("#adl").innerHTML=' · <a href="#admin">운영 페이지</a>';
+}
+function bar(c,v,m){return '<div class="bar '+c+'"><i style="width:'+cl(v/m*100,0,100)+'%"></i></div>'}
+function logHtml(){return '<div class="card"><div class="name" style="margin-bottom:6px">기록</div><div id="log">'+(logs.length?logs.map(l=>'<p>'+esc(l)+'</p>').join(""):'<span class="mut">아직 기록이 없다.</span>')+'</div></div>'}
+function render(){
+  if(!state)return;if(adm){if(!(document.activeElement&&document.activeElement.id==="ntx"))renderAdmin();return}const ae=document.activeElement;if(ae&&(ae.id==="nm"||ae.id==="fc")&&state.phase==="lobby"&&!players[me])return;const mine=players[me],app=$("#app"),ros=Object.entries(players);
+  if(state.phase==="lobby"){
+    let h='<div class="card"><div class="zone">로비</div><p style="margin:6px 0">날개가 하늘을 지배하는 도시. 해결사들이 의뢰를 받으러 모여든다. 파티를 꾸리고 의뢰를 시작하자. 구역, 사건, 적은 의뢰마다 무작위로 정해진다.</p>'+(state.last?'<p class="mut" style="margin:0">지난 의뢰: '+esc(state.last)+'</p>':'')+'</div>';
+    if(!mine)h+='<div class="card"><div class="name" style="margin-bottom:8px">해결사 등록</div><input id="nm" maxlength="12" placeholder="이름 (12자 이내)" value="'+esc(reg.nm)+'"><select id="fc">'+Object.entries(FAC).map(([k,f])=>'<option value="'+k+'"'+(k===reg.fc?" selected":"")+'>'+f.n+' — '+f.d+'</option>').join("")+'</select><div class="row">'+Object.entries(CLS).map(([k,c])=>'<button class="cls'+(k===reg.cls?" sel":"")+'" data-c="'+k+'"><b>'+c.n+' · HP '+c.hp+'</b><span class="mut">'+c.d+'</span></button>').join("")+'</div><div class="row" style="margin-top:10px"><button class="pri" id="reg"'+(reg.cls?"":" disabled")+'>등록하기</button></div></div>';
+    h+='<div class="card"><div class="name">대기 중인 해결사 ('+ros.length+')</div>'+(ros.length?ros.map(([k,p])=>'<div class="mut">'+(k===me?"▶ ":"· ")+esc(p.name)+' — '+grade(p.rp)+' '+CLS[p.cls].n+' · '+FS(p)+'</div>').join(""):'<div class="mut">아직 아무도 없다.</div>')+(mine?'<div class="row" style="margin-top:10px"><button class="pri" id="go">의뢰 시작</button><button id="rc">'+(armed?"정말 초기화? 한 번 더 누르세요":"캐릭터 초기화")+'</button></div>':'')+'</div>'+(mine?SHOP(mine)+GSHOP(mine)+ISHOP(mine)+ACHC(mine):'')+HOWTO+logHtml();
+    app.innerHTML=h;app.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>buy(b.dataset.b));app.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>buyGear(b.dataset.g));app.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>buyItem(b.dataset.it));app.querySelectorAll(".cls").forEach(b=>b.onclick=()=>{reg.cls=b.dataset.c;render()});const nmI=$("#nm"),fcI=$("#fc"),rgB=$("#reg");if(nmI)nmI.oninput=()=>{reg.nm=nmI.value};if(fcI)fcI.onchange=()=>{reg.fc=fcI.value};if(rgB)rgB.onclick=join;
+    if(mine){$("#go").onclick=start;$("#rc").onclick=resetChar}return}
+  if(!mine){app.innerHTML='<div class="card">의뢰가 진행 중이에요. 끝나면 로비에서 합류할 수 있어요.</div>'+logHtml();return}
+  const n=plan(state.seed,state.set)[state.idx],c=CLS[mine.cls],dead=mine.hp<=0;
+  let top='<div class="card"><div class="zone">'+esc(SX(state.seed,state.set).n)+' — '+esc(n.z)+'</div>',acts='';
+  if(n.t==="battle"){const ti=tgtIdx(state.eh),xs=(mine.sk||[]).filter(x=>SKL[x]);
+    top+=n.boss?bossTop(n):'<div class="mut">라운드 '+state.round+' · 현재 차례: '+esc((players[curId()]||{}).name||'-')+(curId()===me?' (나)':'')+' · 적을 눌러 대상 선택</div><div class="en-grid">'+n.es.map((e,i)=>'<div class="card'+(i===ti&&state.eh[i]>0?" sel":"")+(state.eh[i]<=0?" dead":"")+'" data-t="'+i+'" style="margin:0;cursor:pointer"><div class="name">'+esc(e.n)+'</div><div class="mut"><i>'+esc(e.w||'')+'</i></div><div class="mut">코인 '+e.a.coins+'개 · 기본 '+e.a.base+' · +'+e.a.cp+(e.aoe?" · 3라운드마다 광역":"")+'</div>'+bar("en",state.eh[i],e.hp)+'<div class="mut">HP '+state.eh[i]+'/'+e.hp+'</div></div>').join("")+'</div></div>';
+    acts='<div class="card"><div class="row"><button class="pri" data-a="atk">'+c.a.n+' ('+c.a.coins+'코인)</button><button data-a="grd">방어 (정신력+'+(c.gs||6)+', 방어 코인+'+(c.gc||2)+')</button><button data-a="sk">'+c.sk.n+' (정신력 -'+c.sk.c+(c.sk.coins?', '+c.sk.coins+'코인':'')+')</button>'+(mine.eo||[]).filter(g=>EGOS[g]).map(g=>'<button data-a="g:'+g+'">🔥 '+EGOS[g].n+' (게이지 3)</button>').join("")+'<button data-a="skip">차례 넘기기</button>'+Object.entries(mine.it||{}).filter(([k,v])=>v>0&&ITM[k]).map(([k,v])=>'<button data-a="i:'+k+'">'+ITM[k].n+' ×'+v+'</button>').join("")+xs.map(x=>'<button data-a="x:'+x+'">'+SKL[x].n+' ('+(SKL[x].eg?'게이지 '+SKL[x].eg:'정신력 -'+SKL[x].c+(SKL[x].coins?', '+SKL[x].coins+'코인':''))+')</button>').join("")+'</div>'+
+    '<p class="mut" style="margin:10px 0 0">공격하면 적과 코인을 하나씩 겨룬다(합). 위력이 낮은 쪽이 코인을 잃고, 코인이 남은 쪽이 피해를 준다. 앞면 확률은 정신력에 비례한다(50%+정신력%). 합에서 이긴 쪽은 정신력이 오르고 진 쪽은 내려간다. 살아있는 인원 수만큼 행동하면 모든 적이 선공한다.</p></div>'}
+  else if(n.t==="scene"){top+='<p style="margin:6px 0">'+esc(n.o)+'</p><p style="margin:0">'+esc(n.ev.x)+'</p></div>';
+    acts='<div class="card"><div class="name" style="margin-bottom:8px">선택 (먼저 고른 사람의 선택이 파티 전체의 선택이 된다)</div>'+n.ev.c.map((q,i)=>'<button class="ch" data-i="'+i+'"'+((q.g&&mine.gold<q.g)||(q.f&&!fOk(q.f,mine))||(q.h&&(q.h>0?(mine.honor||0)<q.h:(mine.honor||0)>q.h))?" disabled":"")+'>'+esc(q.t)+'</button>').join("")+'</div>'}
+  else{const k=state.karma;top+='<div class="name">의뢰 완료!</div><p>'+ENDS[k>=2?0:k<=-2?2:1]+'</p><div class="row"><button class="pri" id="lb">로비로</button></div></div>'}
+  app.innerHTML=(state.story?'<div class="card"><div class="mut" style="font-style:italic">'+esc(state.story)+'</div></div>':'')+top+'<div class="split" style="margin:12px 0"><div class="pl">'+ros.map(([k,p])=>pc(k,p)).join("")+'</div><div class="card" style="margin:0"><div class="name" style="margin-bottom:6px">합 기록</div><div id="cl">'+(clashes.length?clashes.map(l=>'<p>'+esc(l.t||l)+'</p>').join(""):'<span class="mut">아직 합이 없다.</span>')+'</div></div></div>'+
+  acts+(n.t!=="end"?'<div class="row" style="margin:12px 0"><button id="lb">의뢰 포기 (로비로)</button></div>':'')+logHtml();
+  app.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.onclick=()=>act(a);
+    b.disabled=busy||dead||(a!=="skip"&&curId()!==me)||off(a,mine,c)||(n.boss&&tgtIdx(state.eh)===0&&a!=="grd"&&a!=="skip"&&!a.startsWith("i:")&&(state.bu||[])[bselIdx()]!==0)});app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tgt=+b.dataset.t;render()});app.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{bsel=+b.dataset.bs;tgt=0;render()});
+  app.querySelectorAll("[data-i]").forEach(b=>{b.onclick=()=>choose(+b.dataset.i);b.disabled=b.disabled||busy||dead});
+  const lb=$("#lb");if(lb)lb.onclick=()=>toLobby(n.t==="end"?"의뢰 완료!":"의뢰를 포기했다.");
+}
+async function say(arr){let t=Date.now();for(const m of arr)await db.collection("log").add({t:t++,msg:m,w:me})}
+async function join(){const cls=reg.cls;if(!cls)return;
+  if(Object.keys(players).length>=4&&!players[me]){msg("이 게임방은 최대 4명까지 참가할 수 있어요.");return}
+  const name=(reg.nm||"").trim().slice(0,12);if(!name){$("#nm").focus();return}
+  const c=CLS[cls],fc=reg.fc||"solo",f=FAC[fc]||FAC.solo;
+  await db.doc("players/"+me).set({name,cls,fac:fc,hp:c.hp+f.hp,maxHp:c.hp+f.hp,sp:0,ego:0,guard:false,gold:f.gold,honor:f.honor,rp:0,ord:Date.now()});
+  await say([name+"이(가) "+c.n+"(으)로 로비에 합류했다."]);
+}
+async function flush(pm){for(const k in pm){const a=players[k],b=pm[k];if(a.hp!==b.hp||a.sp!==b.sp||a.ego!==b.ego||a.guard!==b.guard||(a.gold||0)!==b.gold||(a.honor||0)!==b.honor||(a.rp||0)!==b.rp||JSON.stringify(a.bf||[])!==JSON.stringify(b.bf||[])||JSON.stringify(a.it||{})!==JSON.stringify(b.it||{})||JSON.stringify(a.ac||[])!==JSON.stringify(b.ac||[])||JSON.stringify(a.eo||[])!==JSON.stringify(b.eo||[]))await db.doc("players/"+k).update({eo:b.eo||[],hp:b.hp,sp:b.sp,ego:b.ego,guard:b.guard,gold:b.gold,honor:b.honor,rp:b.rp,bf:b.bf||[],it:b.it||{},ac:b.ac||[]})}}
+const fresh=pm=>{for(const k in pm)Object.assign(pm[k],{hp:pm[k].maxHp,sp:0,ego:0,guard:false,bf:[]})};
+async function start(){
+  if(busy)return;busy=true;
+  try{const pm=clone();fresh(pm);await flush(pm);state.seed=rnd(1,2147483646);state.karma=0;
+    await db.doc("game/v3").set(go(0,0,0,0,SETS[0].intro));await say([players[me].name+"의 인솔로 의뢰가 시작되었다."])}catch(e){console.error(e)}
+  busy=false;render();
+}
+async function toLobby(last){
+  if(busy)return;busy=true;
+  try{const pm=clone();fresh(pm);await flush(pm);await db.doc("game/v3").set({...LOBBY,last});await say(["로비로 돌아왔다. ("+last+")"])}catch(e){console.error(e)}
+  busy=false;render();
+}
+function applyFx(pm,fx){for(const k in pm){const q=pm[k];
+  if(fx.sp)q.sp=cl(q.sp+fx.sp,-45,MAXSP);
+  if(fx.hp&&q.hp>0)q.hp=fx.hp<0?Math.max(1,q.hp+fx.hp):Math.min(q.maxHp,q.hp+fx.hp);
+  if(fx.ego)q.ego=cl(q.ego+fx.ego,0,5);if(fx.gold)q.gold=Math.max(0,q.gold+fx.gold);if(fx.honor)q.honor+=fx.honor;if(fx.buff)q.bf=(q.bf||[]).filter(b=>b.k!==fx.buff.k).concat([{...fx.buff}])}}
+async function choose(i){
+  const mine=players[me],n=plan(state.seed,state.set)[state.idx];if(busy||!mine||mine.hp<=0||n.t!=="scene")return;
+  busy=true;render();
+  try{
+    const c=n.ev.c[i],L=[mine.name+"의 선택: "+c.t.replace(/ \(.*\)$/,"")];let fx=c.fx||{},r=c.r||"";
+    if(c.gamble){const f=flip(c.gamble.coins,mine.sp),g=f.h>=c.gamble.need?c.gamble.ok:c.gamble.ng;
+      L.push("코인 토스 "+f.s+" (앞면 "+f.h+"/"+c.gamble.coins+")");fx=g.fx;r=g.r}
+    if(r)L.push(r);
+    fx={...fx,honor:(fx.honor||0)+5*(c.k||0)};const pm=clone();applyFx(pm,fx);if(c.g)pm[me].gold-=c.g;
+    if(fx.eg){const own=pm[me].eo||[],pool=Object.keys(EGOS).filter(g=>!own.includes(g));if(pool.length){const g=pool[rnd(0,pool.length-1)];pm[me].eo=[...own,g];L.push("🔥 "+mine.name+"이(가) E.G.O 「"+EGOS[g].n+"」을(를) 얻었다! ("+EGOS[g].d+")")}else{pm[me].gold+=100;L.push("이미 모든 E.G.O를 지녔다. 대신 재력 +100.")}}
+    const nx=plan(state.seed,state.set)[state.idx+1],cat=c.gamble?"bet":c.k>0?"kind":c.k<0?"dark":c.g?"paid":"plain",pkx=a=>a[rnd(0,a.length-1)];
+    let story=pkx(NB[cat]).replace("{z}",n.z.split(" · ")[1]||n.z);
+    if(nx.t==="battle")story+=" "+pkx(BR).replace("{e}",[...new Set(nx.es.map(e=>e.n))].slice(0,3).join(", ")+(nx.es.length>3?" 외":""));
+    L.push(story);L.push("— "+nx.z+" —");
+    await flush(pm);await db.doc("game/v3").set(go(state.set,state.idx+1,fx.eh,state.karma+(c.k||0),story));await say(L);
+  }catch(err){console.error(err)}
+  busy=false;render();
+}
+let tgt=0;const tgtIdx=h=>h[tgt]>0?tgt:Math.max(0,h.findIndex(x=>x>0));
+const SHOP=m=>'<div class="card"><div class="name" style="margin-bottom:6px">기술 교본 (재력 '+(m.gold||0)+')</div>'+Object.entries(SKL).map(([k,x])=>{const own=(m.sk||[]).includes(k);return '<div style="margin-bottom:8px"><b>'+x.n+'</b> <span class="mut">'+x.d+' · '+(x.eg?'게이지 '+x.eg+' 소모':'정신력 -'+x.c)+(x.rp?' · 성과 '+x.rp+' 이상':'')+'</span> <button data-b="'+k+'"'+(own||(m.rp||0)<x.rp||(m.gold||0)<pc2(x,m)?" disabled":"")+'>'+(own?"보유":pc2(x,m)+" 구매")+'</button></div>'}).join("")+'<div class="mut">의뢰를 완료하면 무작위 교본을 얻기도 한다.</div></div>';
+const GSHOP=m=>'<div class="card"><div class="name" style="margin-bottom:6px">장비 상점 (재력 '+(m.gold||0)+') · 착용: '+((WPN[m.wp]||{}).n||"맨손")+' / '+((ARM[m.ar]||{}).n||"평상복")+'</div>'+Object.entries(GEAR).filter(([k,x])=>!x.tr).map(([k,x])=>{const on=m.wp===k||m.ar===k;return '<div style="margin-bottom:6px"><b>'+x.n+'</b> <span class="mut">'+x.d+(x.rp?' · 성과 '+x.rp+' 이상':'')+'</span> <button data-g="'+k+'"'+(on||(m.rp||0)<x.rp||(m.gold||0)<pc2(x,m)?" disabled":"")+'>'+(on?"착용 중":pc2(x,m)+" 구매·착용")+'</button></div>'}).join("")+'<div class="mut">의뢰를 완료하면 더 좋은 장비를 얻기도 한다.</div></div>';
+async function equipDb(k,id,hpNow){const m=players[k],slot=id[0]==="w"?"wp":"ar",ar=slot==="ar"?ARM[id]:ARM[m.ar],nm=CLS[m.cls].hp+(FAC[m.fac]||{hp:0}).hp+((ar||{}).hp||0);
+  await db.doc("players/"+k).update({[slot]:id,maxHp:nm,hp:cl(hpNow+nm-m.maxHp,1,nm)})}
+async function buyGear(id){const m=players[me],x0=GEAR[id],x={...x0,cost:pc2(x0,m)};if(busy||!m||m.wp===id||m.ar===id||(m.gold||0)<x.cost||(m.rp||0)<x.rp)return;busy=true;
+  try{await db.doc("players/"+me).update({gold:(m.gold||0)-x.cost});await equipDb(me,id,m.hp);await say([m.name+"이(가) 「"+x.n+"」을(를) 장비했다."])}catch(e){console.error(e)}busy=false;render()}
+async function buy(k){const m=players[me],x0=SKL[k],x={...x0,cost:pc2(x0,m)};if(busy||!m||(m.sk||[]).includes(k)||(m.gold||0)<x.cost||(m.rp||0)<x.rp)return;busy=true;
+  try{await db.doc("players/"+me).update({gold:(m.gold||0)-x.cost,sk:[...(m.sk||[]),k]});await say([m.name+"이(가) 교본 「"+x.n+"」을(를) 익혔다."])}catch(e){console.error(e)}busy=false;render()}
+async function act(type){
+  const mine=players[me],n=plan(state.seed,state.set)[state.idx];if(busy||!mine||mine.hp<=0||n.t!=="battle")return;
+  const c=CLS[mine.cls];if(off(type,mine,c)||(type!=="skip"&&curId()!==me))return;if(n.boss&&tgtIdx(state.eh)===0&&type!=="grd"&&type!=="skip"&&!type.startsWith("i:")&&(state.bu||[])[bselIdx()]!==0)return;
+  busy=true;render();
+  try{
+    const pm=clone(),p=pm[me],L=[],Lc=[],evs=[],nm=p.name,fb=FAC[p.fac]||{cp:0},wb=WPN[p.wp]||{base:0,cp:0},hp=[...state.eh],ti=tgtIdx(hp),
+    g0=Object.fromEntries(Object.entries(pm).map(([k,q])=>[k,grade(q.rp)]));
+    let actions=state.actions+1,round=state.round,ns=null,fin=false,noEgo=type.startsWith("g:"),bq=[...(state.bq||[])],bu=[...(state.bu||[])];const bi=n.boss?bselIdx():0;let ex=[...(state.ex||[])],egoOn=!!state.eg,bbuf=state.bbuf||null;const EN=()=>[...n.es,...ex];const eb=o=>({...o,cp:o.cp+(bbuf&&bbuf.r===round?bbuf.v:0)});
+    const bfx=(sk,tg)=>{if(!sk.fx)return;
+      if(typeof sk.fx==="object"){const f=sk.fx;
+        if(f.deb&&tg){tg.bf=(tg.bf||[]).filter(b=>b.k!==f.deb.k).concat([{k:f.deb.k,v:f.deb.v,t:f.deb.t+(f.deb.k==="pd"?1:0)}]);L.push("☠ "+tg.name+"이(가) "+f.deb.n+"에 걸렸다! ("+f.deb.t+"턴)")}
+        if(f.self){if(f.self.heal)hp[0]=Math.min(n.es[0].hp,hp[0]+f.self.heal);if(f.self.pw)bbuf={v:f.self.pw,r:round};L.push("🪽 "+n.es[0].n+"이(가) 힘을 되찾았다! (HP +"+(f.self.heal||0)+(f.self.pw?", 이번 라운드 코인 위력 +"+f.self.pw:"")+")")}
+        return}
+      if(sk.fx==="atk"){ex.forEach((m,j)=>{if(hp[j+1]>0){m.b0=m.b0||{base:m.a.base,cp:m.a.cp};m.a={...m.a,base:Math.min(m.a.base+2,m.b0.base+6),cp:Math.min(m.a.cp+2,m.b0.cp+6)}}});L.push("📣 명령이 떨어졌다! 졸개들의 코인 위력과 공격력이 올랐다. (최대 +6)")}
+      else if(sk.fx==="def"){ex.forEach((m,j)=>{if(hp[j+1]>0)hp[j+1]=Math.min(m.hp,hp[j+1]+10)});L.push("🛡 졸개들이 HP 10씩 회복했다.")}};
+    const fight=(sk,lb,t)=>{const e=EN()[t],bk=n.boss&&t===0?SKS(e,egoOn)[bq[bi]]:null,gb=gix(p.rp),r=clash({...sk,base:sk.base+wb.base+gb,cp:Math.max(1,sk.cp+fb.cp+wb.cp+bs(p,"pw")-bs(p,"pd")+Math.floor(gb/2))},bk?eb(bkEff(e,bk,hp[0],round,egoOn)):e.a,chance(p.sp,p.fac,p.ar,p.bf,p.rp),e.p);if(bk)bu[bi]=1;p.sp=cl(p.sp+2*(r.ra-r.rb)+(r.w==="A"?3:r.w==="B"?-3:0),-45,MAXSP);evs.push({a:{n:nm,i:WIC[p.wp]||CIC[p.cls]},b:{n:e.n+(bk?" · "+bk.n:""),i:eic(e)},rd:r.rd,w:r.w,d:r.d});
+      Lc.push(nm+"의 "+lb+" vs "+e.n+(bk?" 「"+bk.n+"」":"")+" — 합 "+r.L+(r.w==="A"?" → 승리! "+r.d+" 피해.":r.w==="B"?" → 밀렸다! "+r.d+" 피해를 입었다.":" → 코인이 상쇄되었다."));
+      if(r.w==="A"){hp[t]=Math.max(0,hp[t]-Math.round(r.d*(t===0&&egoOn&&e.mech&&e.mech.ego?e.mech.ego.dm:1)));p.rp+=Math.ceil(r.d/6)}else if(r.w==="B"){p.hp=Math.max(0,p.hp-r.d);if(bk)bfx(bk,p)}
+      if(!noEgo)p.ego=Math.min(5,p.ego+1)};
+    if(type==="atk")fight(c.a,c.a.n,ti);
+    else if(type==="grd"){p.guard=true;p.sp=Math.min(MAXSP,p.sp+(c.gs||6));L.push(nm+"이(가) 방어 태세를 취했다.")}
+    else if(type==="sk"){p.sp-=c.sk.c;
+      if(c.sk.heal){const f=flip(c.sk.coins,p.sp),amt=c.sk.base+f.h*c.sk.cp;for(const k in pm)if(pm[k].hp>0)pm[k].hp=Math.min(pm[k].maxHp,pm[k].hp+amt);L.push(nm+"의 "+c.sk.n+"! 코인 "+f.s+" → 살아있는 아군이 "+amt+"씩 회복했다.")}
+      else fight(c.sk,c.sk.n,ti)}
+    else if(type.startsWith("g:")){const g=EGOS[type.slice(2)];p.ego=0;p.sp=Math.max(-45,p.sp-g.c);L.push("🔥 "+nm+"의 E.G.O 「"+g.n+"」 개방!");
+      if(g.heal){const f=flip(g.coins,p.sp),amt=g.base+f.h*g.cp;for(const k in pm)if(pm[k].hp>0){pm[k].hp=Math.min(pm[k].maxHp,pm[k].hp+amt);pm[k].sp=Math.min(MAXSP,pm[k].sp+(g.san||0))}L.push("코인 "+f.s+" → 살아있는 아군 HP "+amt+" 회복, 정신력 +"+(g.san||0))}
+      else if(g.bk){const f=flip(g.coins,p.sp),ch=+(f.h*g.ch).toFixed(2);if(f.h>0)for(const k in pm)if(pm[k].hp>0)pm[k].bf=(pm[k].bf||[]).filter(b=>b.k!=="pw"&&b.k!=="ch").concat([{k:"pw",v:f.h,t:5},{k:"ch",v:ch,t:5}]);L.push("코인 "+f.s+" → "+(f.h>0?"코인 위력 +"+f.h+", 앞면 확률 +"+Math.round(ch*100)+"% (5행동)":"효과 없음"))}
+      else if(g.all)hp.forEach((h,t)=>{if(h>0)fight(g,g.n,t)});else fight(g,g.n,ti)}
+    else if(type.startsWith("i:")){const id=type.slice(2),m=ITM[id];p.it={...(p.it||{}),[id]:((p.it||{})[id]||0)-1};
+      if(m.hp)p.hp=Math.min(p.maxHp,p.hp+m.hp);if(m.sp)p.sp=Math.min(MAXSP,p.sp+m.sp);if(m.ego)p.ego=Math.min(5,p.ego+m.ego);
+      if(m.buff)p.bf=(p.bf||[]).filter(b=>b.k!==m.buff.k).concat([{...m.buff}]);
+      if(m.hpall)for(const k in pm)if(pm[k].hp>0)pm[k].hp=Math.min(pm[k].maxHp,pm[k].hp+m.hpall);
+      L.push(nm+"이(가) "+m.n+"을(를) 사용했다.")}
+    else if(type==="skip"){L.push((players[curId()]||{}).name+"의 차례를 넘겼다.")}
+    else{const x=SKL[type.slice(2)];if(x.eg){p.ego-=x.eg;noEgo=true}else p.sp-=x.c;
+      if(x.san){const f=flip(x.coins,p.sp),amt=x.base+f.h*x.cp;for(const k in pm)if(pm[k].hp>0)pm[k].sp=Math.min(MAXSP,pm[k].sp+amt);L.push(nm+"의 "+x.n+"! 코인 "+f.s+" → 살아있는 아군의 정신력이 "+amt+" 올랐다.")}
+      else if(x.hl){const f=flip(x.coins,p.sp),amt=x.base+f.h*x.cp;for(const k in pm)if(pm[k].hp>0)pm[k].hp=Math.min(pm[k].maxHp,pm[k].hp+amt);L.push(nm+"의 "+x.n+"! 코인 "+f.s+" → 살아있는 아군이 "+amt+"씩 회복했다.")}
+      else if(x.bk){const f=flip(x.coins,p.sp),v=+(f.h*x.per).toFixed(2);if(v>0)for(const k in pm)if(pm[k].hp>0)pm[k].bf=(pm[k].bf||[]).filter(b=>b.k!==x.bk).concat([{k:x.bk,v,t:x.t}]);L.push(nm+"의 "+x.n+"! 코인 "+f.s+" → "+(v>0?(x.bk==="pw"?"코인 위력 +"+v:"앞면 확률 +"+Math.round(v*100)+"%")+" ("+x.t+"행동)":"효과 없음"))}
+      else if(x.all)hp.forEach((h,t)=>{if(h>0)fight(x,x.n,t)});else fight(x,x.n,ti)}
+    if(type!=="skip"){const rg=bs(p,"rg");if(rg)p.hp=Math.min(p.maxHp,p.hp+rg);const bl=bs(p,"bl");if(bl)p.hp=Math.max(0,p.hp-bl);p.bf=(p.bf||[]).map(b=>({...b,t:b.t-1})).filter(b=>b.t>0)}
+    if(n.boss&&!egoOn&&n.es[0].mech&&n.es[0].mech.ego&&hp[0]>0&&hp[0]<n.es[0].hp*n.es[0].mech.ego.t){egoOn=true;L.push(n.es[0].mech.ego.msg||"🔥 에고 발동! "+n.es[0].n+"의 스킬이 바뀐다. 코인 위력과 공격, 방어가 비약적으로 상승한다!");bq=pickSk(nsk(n.es[0],true),Math.max(3,Math.min(5,order(pm).length+2)));bu=bq.map(()=>0);actions=0}
+    const alp=()=>Object.keys(pm).filter(k=>pm[k].hp>0),ali=()=>hp.map((h,i)=>h>0?i:-1).filter(i=>i>=0);
+    const bossPhase=()=>{const e=n.es[0];bq.forEach((si,j)=>{if(bu[j])return;const al=alp();if(!al.length)return;const q=pm[al[rnd(0,al.length-1)]],s0=SKS(e,egoOn)[si],sk=eb(bkEff(e,s0,hp[0],round,egoOn));let h=0;for(let z=0;z<sk.coins;z++)if(Math.random()<e.p)h++;let d=sk.base+h*sk.cp;if(q.guard){d=Math.floor(d/2);q.guard=false}q.hp=Math.max(0,q.hp-d);L.push(e.n+"의 「"+s0.n+"」을(를) 막지 못했다! "+q.name+"에게 "+d+" 피해."+(q.hp<=0?" 쓰러졌다!":""));bfx(s0,q)})};
+    if(ali().length&&alp().length&&(n.boss?actions>=bq.length:actions%alp().length===0)){
+      if(n.boss)bossPhase();for(const i of ali()){if(n.boss&&i===0)continue;const e=EN()[i],al=alp();if(!al.length)break;
+        if(e.aoe&&round%3===0){L.push(e.n+"의 광역 공격! 종소리가 도시를 흔든다.");al.forEach(k=>{const q=pm[k];let d=6;if(q.guard){d=3;q.guard=false}q.hp=Math.max(0,q.hp-d);L.push(q.name+"에게 "+d+" 피해."+(q.hp<=0?" 쓰러졌다!":""))})}
+        else{const k=al[rnd(0,al.length-1)],q=pm[k],df={...CLS[q.cls].a};df.cp+=(FAC[q.fac]||{cp:0}).cp+((WPN[q.wp]||{}).cp||0)+bs(q,"pw")-bs(q,"pd")+Math.floor(gix(q.rp)/2);df.cp=Math.max(1,df.cp);if(q.guard){df.coins+=(CLS[q.cls].gc||2);q.guard=false}
+          const r=clash(e.a,df,e.p,chance(q.sp,q.fac,q.ar,q.bf,q.rp));q.sp=cl(q.sp+2*(r.rb-r.ra)+(r.w==="B"?3:r.w==="A"?-3:0),-45,MAXSP);evs.push({a:{n:e.n,i:eic(e)},b:{n:q.name,i:WIC[q.wp]||CIC[q.cls]},rd:r.rd,w:r.w,d:r.d});
+          Lc.push(e.n+"의 선공! vs "+q.name+" — 합 "+r.L+(r.w==="A"?" → "+q.name+"에게 "+r.d+" 피해."+(Math.max(0,q.hp-r.d)<=0?" 쓰러졌다!":""):r.w==="B"?" → "+q.name+"이(가) 받아쳤다! "+e.n+"에게 "+r.d+" 피해.":" → 코인이 상쇄되었다."));
+          if(r.w==="A")q.hp=Math.max(0,q.hp-r.d);else if(r.w==="B")hp[i]=Math.max(0,hp[i]-r.d)}}
+      round++;if(n.boss&&hp[0]>0){const e0=n.es[0],m0=e0.mech||{};
+      bq=pickSk(nsk(e0,egoOn),Math.max(3,Math.min(5,alp().length+2)));
+      if(m0.ult&&round%m0.ult===0&&e0.nu!==undefined&&!egoOn){bq.push(e0.nu);L.push("✨ "+e0.n+"이(가) 강력한 기술을 준비한다! 「"+e0.skills[e0.nu].n+"」")}
+      if(m0.summon&&round%m0.summon===0){const S=SX(state.seed,state.set);for(let z=0;z<2;z++){const mb=mkOne(S,state.set*10+9,.6,a=>a[rnd(0,a.length-1)]);ex.push(mb);hp.push(mb.hp)}L.push("📣 "+e0.n+"이(가) 부하 두 명을 불러냈다!")}
+      bu=bq.map(()=>0);actions=0}}
+    if(n.boss?hp[0]<=0:hp.every(h=>h<=0)){
+      L.push(n.boss?"「"+n.es[0].n+"」을(를) 쓰러뜨렸다!":"적을 모두 쓰러뜨렸다.");const bb=n.boss||0;
+      for(const k in pm){const q=pm[k];q.hp=q.hp<=0?Math.ceil(q.maxHp*.4):Math.min(q.maxHp,q.hp+Math.ceil(q.maxHp*.3));q.guard=false;q.rp+=8+bb*15;q.honor+=bb*3;q.gold+=rnd(15,30)+bb*50;q.sp=Math.min(MAXSP,q.sp+10)}
+      const P=plan(state.seed,state.set),nxt=state.idx+1;let nset=state.set,ni=nxt,sty="쓰러진 적들이 도시의 그림자 속으로 흩어졌다. 파티는 숨을 고르며 다음 길을 바라본다.";
+      fin=state.set===4&&nxt>=P.length-1;
+      if(nxt>=P.length){nset=state.set+1;ni=0;sty=SX(state.seed,state.set).clear+" "+SX(state.seed,nset).intro;for(const k in pm)pm[k].hp=pm[k].maxHp}
+      else if(bb===1)sty="중간 보스가 쓰러지자 길이 열렸다. 그러나 더 거대한 기척이 앞에서 기다리고 있다.";
+      if(fin)for(const k in pm){const q=pm[k];q.rp+=35;q.gold+=60;q.honor+=state.karma>=2?10:state.karma<=-2?-10:0}
+      L.push(fin?"모든 세트를 마쳤다! (성과 +35, 재력 +60)":(nxt>=P.length?"세트 클리어! 전원 HP 회복.":"모두 일부 회복했다. (정신력 +10)")+" — "+plan(state.seed,nset)[ni].z+" —");ns=go(nset,ni,0,state.karma,sty);
+    }else if(Object.values(pm).every(q=>q.hp<=0)){L.push("전원이 쓰러졌다… 의뢰 실패.");fresh(pm);ns={...LOBBY,last:"의뢰 실패 ("+n.z+")"}}
+    for(const k in pm){const d=gix(pm[k].rp)-gix(players[k].rp);if(d>0){pm[k].maxHp+=6*d;pm[k].hp=Math.min(pm[k].maxHp,pm[k].hp+6*d)}}
+    {const won=n.boss?hp[0]<=0:hp.every(h=>h<=0),cx={win:won,boss:n.boss||0,set:state.set,fin,solo:order(players).length===1,type,me};
+     for(const k in pm){const q=pm[k],got=ACH.filter(a=>!(q.ac||[]).includes(a.id)&&a.f(q,cx,k));if(got.length){q.ac=[...(q.ac||[]),...got.map(a=>a.id)];got.forEach(a=>L.push("🏆 "+q.name+" 업적 달성: "+a.n))}}}
+    await flush(pm);
+    await db.doc("game/v3").set(ns||{...state,eh:hp,ex,eg:egoOn,bbuf,actions,round,bq,bu,tn:(state.tn||0)+1});
+    if(Lc.length)await db.doc("game/clash").set({l:[...Lc.reverse().map(t=>({w:me,t})),...clashes].slice(0,12),ev:{id:Date.now()+"-"+rnd(0,999),list:evs.slice(0,4)}});
+    for(const k in pm)if(grade(pm[k].rp)!==g0[k])L.push(pm[k].name+"이(가) "+grade(pm[k].rp)+" 해결사로 승급했다!");
+    if(n.boss)for(const k in pm){const have=players[k].sk||[],pool=Object.keys(SKL).filter(x=>!have.includes(x));if(pool.length&&Math.random()<(n.boss===2?.12:.05)){const g=pool[rnd(0,pool.length-1)];await db.doc("players/"+k).update({sk:[...have,g]});L.push(pm[k].name+"이(가) 교본 「"+SKL[g].n+"」을(를) 입수했다!")}
+      const m=players[k],gp=Object.entries(GEAR).filter(([id,x])=>{if(x.tr)return false;const cur=GEAR[id[0]==="w"?m.wp:m.ar];return id!==m.wp&&id!==m.ar&&x.cost>((cur||{}).cost||0)});
+      if(gp.length&&!n.es[0].tr&&Math.random()<.05){const[id,x]=gp[rnd(0,gp.length-1)];await equipDb(k,id,pm[k].hp);L.push(pm[k].name+"이(가) 장비 「"+x.n+"」을(를) 얻어 착용했다!")}
+      const tr=n.es[0].tr;if(n.boss&&tr){const id=tr[2]+"~"+tr[1],cur=GEAR[tr[2]==="w"?m.wp:m.ar];await db.doc("players/"+k).update({tt:[...new Set([...(m.tt||[]),tr[0]])]});
+        if(Math.random()>=(n.boss===2?.35:.15))L.push(pm[k].name+"이(가) 칭호 『"+tr[0]+"』를 얻었다. 하지만 「"+tr[1]+"」은(는) 손에 넣지 못했다.");else if(!cur||GEAR[id].cost>cur.cost){await equipDb(k,id,pm[k].hp);L.push(pm[k].name+"이(가) 칭호 『"+tr[0]+"』와 「"+tr[1]+"」을(를) 획득했다!")}
+        else{await db.doc("players/"+k).update({gold:pm[k].gold+90});L.push(pm[k].name+"이(가) 칭호 『"+tr[0]+"』를 얻었다. 「"+tr[1]+"」은(는) 판매했다. (재력 +90)")}}}
+    await say(L);
+  }catch(err){console.error(err)}
+  busy=false;render();
+}
+const GMB=(a,id,t)=>'<button data-ad="'+a+'" data-id="'+(id||"")+'">'+t+'</button>';
+function renderAdmin(){const app=$("#app");
+  if(!isOwner){app.innerHTML='<div class="card">운영자(소유자)만 볼 수 있는 페이지예요. <a href="#">게임으로 돌아가기</a></div>';return}
+  const ros=Object.entries(players),tot=ros.reduce((a,[k,p])=>a+(p.gold||0),0),ach=ros.reduce((a,[k,p])=>a+(p.ac||[]).length,0);
+  app.innerHTML='<div class="card"><div class="zone">운영 페이지</div><div class="mut">플레이어 '+ros.length+'명 · 상태 '+(state.phase==="run"?(state.set+1)+'세트 '+state.idx+'번 노드 · 라운드 '+state.round:'로비')+' · 총 재력 '+tot+' · 업적 달성 합계 '+ach+'</div><p style="margin:8px 0 0"><a href="#">게임으로 돌아가기</a></p></div>'+
+  '<div class="card"><div class="name" style="margin-bottom:6px">공지</div><input id="ntx" maxlength="120" placeholder="모든 플레이어에게 보일 공지" value="'+esc(notice)+'"><div class="row">'+GMB("note","","공지 등록")+GMB("noteclr","","공지 삭제")+'</div></div>'+
+  '<div class="card"><div class="name" style="margin-bottom:6px">의뢰 제어</div><div class="row">'+GMB("lobby","","로비로 강제 이동")+GMB("healall","","전원 회복")+GMB("logclr","","기록 비우기")+GMB("clclr","","합 기록 비우기")+'</div></div>'+
+  '<div class="card"><div class="name" style="margin-bottom:6px">플레이어</div>'+(ros.length?ros.map(([k,p])=>'<div style="margin-bottom:10px;border-bottom:1px dashed var(--line);padding-bottom:8px"><b>'+esc(p.name)+'</b> <span class="mut">'+grade(p.rp)+' '+CLS[p.cls].n+' · '+FS(p)+' · HP '+p.hp+'/'+p.maxHp+' · 재력 '+(p.gold||0)+' · 명예 '+(p.honor||0)+' · 성과 '+(p.rp||0)+' · 칭호 '+(p.tt||[]).length+' · 업적 '+(p.ac||[]).length+'/'+ACH.length+'</span><div class="row" style="margin-top:6px">'+GMB("gold",k,"재력 +100")+GMB("rp",k,"성과 +50")+GMB("heal",k,"회복")+GMB("del",k,adArm===k?"정말 삭제? 한 번 더":"캐릭터 삭제")+'</div></div>').join(""):'<div class="mut">플레이어가 없다.</div>')+'</div>';
+  app.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>adminAct(b.dataset.ad,b.dataset.id))}
+async function adminAct(a,id){try{const P=players[id]||{};
+  if(a==="note")await db.doc("game/notice").set({t:($("#ntx").value||"").slice(0,120)});
+  else if(a==="noteclr")await db.doc("game/notice").set({t:""});
+  else if(a==="lobby")await db.doc("game/v3").set({...LOBBY,last:"운영자가 로비로 이동시켰다."});
+  else if(a==="healall"){for(const k in players)await db.doc("players/"+k).update({hp:players[k].maxHp,sp:0,ego:0,guard:false,bf:[]})}
+  else if(a==="logclr"){const q=await db.collection("log").get();for(const d of q.docs)await db.doc("log/"+d.id).delete()}
+  else if(a==="clclr")await db.doc("game/clash").set({l:[]});
+  else if(a==="gold")await db.doc("players/"+id).update({gold:(P.gold||0)+100});
+  else if(a==="rp")await db.doc("players/"+id).update({rp:(P.rp||0)+50});
+  else if(a==="heal")await db.doc("players/"+id).update({hp:P.maxHp,sp:0,ego:0,guard:false,bf:[]});
+  else if(a==="del"){if(adArm!==id){adArm=id;render();setTimeout(()=>{if(adArm===id){adArm="";render()}},4000);return}adArm="";await db.doc("players/"+id).delete()}
+ }catch(e){console.error(e)}render()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));let fxq=0,lastEv=null;
+async function playClash(list){
+  const my=++fxq,fx=$("#fx"),g=i=>document.getElementById(i);fx.style.display="flex";fx.onclick=()=>{fxq++;fx.style.display="none"};
+  for(const c of list){if(my!==fxq)return;
+    fx.innerHTML='<div class="fxbox"><div class="fxn"><b>'+esc(c.a.n)+'</b><b>'+esc(c.b.n)+'</b></div><div class="stage" id="stg"><div class="wp wl" id="wl">'+c.a.i+'</div><div class="wp wr" id="wr">'+c.b.i+'</div><div class="spark" id="spk">💥</div></div><div id="rds"></div><div class="res" id="res"></div><div class="mut" style="font-size:11px;margin-top:8px">화면을 누르면 건너뜁니다</div></div>';
+    await sleep(60);if(my!==fxq)return;g("wl").classList.add("in");g("wr").classList.add("in");await sleep(600);
+    let i=0;for(const r of c.rd){if(my!==fxq)return;i++;
+      for(const id of["spk","stg"]){const e=g(id);e.classList.remove(id==="spk"?"hit":"shake");void e.offsetWidth;e.classList.add(id==="spk"?"hit":"shake")}
+      g("rds").insertAdjacentHTML("beforeend","<div>"+i+"합 · "+(r.x?"●":"○")+r.va+"(앞면 "+r.na+") vs "+(r.y?"●":"○")+r.vb+"(앞면 "+r.nb+") "+(r.va>r.vb?"◀ 승":r.vb>r.va?"패 ▶":"상쇄")+"</div>");await sleep(560)}
+    if(my!==fxq)return;
+    if(c.w==="A"){g("wl").classList.add("cover-r");g("wr").classList.add("under")}else if(c.w==="B"){g("wr").classList.add("cover-l");g("wl").classList.add("under")}else{g("wl").classList.add("under");g("wr").classList.add("under")}
+    g("res").textContent=c.w==="T"?"서로의 코인이 상쇄되었다":(c.w==="A"?c.a.n:c.b.n)+"의 승리 — "+c.d+" 피해";await sleep(1400)}
+  if(my===fxq)fx.style.display="none"}
+async function resetChar(){
+  if(!armed){armed=true;render();setTimeout(()=>{armed=false;render()},4000);return}
+  armed=false;try{const nm=players[me].name;await db.doc("players/"+me).delete();
+    try{const q=await db.collection("log").where("w","==",me).get();for(const d of q.docs)await db.doc("log/"+d.id).delete()}catch(e){}
+    try{const cd=await db.doc("game/clash").get();await db.doc("game/clash").set({l:((cd.data()||{}).l||[]).filter(x=>x.w!==me)})}catch(e){}}catch(e){console.error(e)}render()}
+bootFirebase();
+</script></body></html>
