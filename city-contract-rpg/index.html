@@ -111,13 +111,14 @@ async function enterRoom(code) {
   if(!/^\d{6}$/.test(code)) { showGate("방 코드는 숫자 6자리여야 해요."); return; }
   try {
     const ref=firestore.collection("rooms").doc(code);
-    const room=await ref.get();
-    if(!room.exists) { showGate("해당 방을 찾을 수 없어요. 방 코드를 확인해 주세요."); return; }
+    // Check membership first: uninvited users may read only their own membership document.
     const member=await ref.collection("members").doc(me).get();
     if(!member.exists || member.data().active!==true) {
       showGate("아직 이 방에 초대되지 않았어요. 위의 계정 ID를 방장에게 보내고 초대 등록을 요청해 주세요.");
       return;
     }
+    const room=await ref.get();
+    if(!room.exists) { showGate("해당 방을 찾을 수 없어요. 방 코드를 확인해 주세요."); return; }
     roomCode=code; roomRef=ref; db=makeRoomDb(ref); isOwner=room.data().ownerUid===me; $("#adl").textContent=" · 방 코드 "+code;
     try { localStorage.setItem("cityContractRoom",code); } catch(e) {}
     $("#app").innerHTML='<div class="card mut">게임 데이터 연결 중…</div>';
