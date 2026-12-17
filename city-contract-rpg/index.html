@@ -52,13 +52,14 @@ input,select{font:inherit;width:100%;padding:9px 12px;border-radius:9px;border:1
 <script>
 // Firebase 설정: 이전에 제공한 city-contract-rpg 프로젝트 설정
 const firebaseConfig = {
-  apiKey: "AIzaSyD5gP5odhk8x4Y4o4tGRFDJTXJEONlX0g",
+  apiKey: "AIzaSyD5gP5odhk8x4n4Y4o4tGRFDJTXJEONlX0g",
   authDomain: "city-contract-rpg.firebaseapp.com",
+  databaseURL: "https://city-contract-rpg-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "city-contract-rpg",
   storageBucket: "city-contract-rpg.firebasestorage.app",
   messagingSenderId: "810472664721",
-  appId: "1:810472664721:web:51dacd64f6aa9459a09930",
-  measurementId: "G-L0BE965K8E"
+  appId: "1:810472664721:web:51b47d1d9d9deed6a09930",
+  measurementId: "G-S99BR1TEYN"
 };
 let auth, firestore, roomRef, roomCode = "";
 function makeRoomDb(ref) {
